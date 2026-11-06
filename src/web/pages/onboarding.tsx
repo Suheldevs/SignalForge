@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { CONFIG_META, ConfigEditor } from "@/components/config-editor";
 import { Logo } from "@/components/logo";
 import { runNow } from "@/components/app-shell";
+import { Tagline } from "@/components/tagline";
 
 const STEPS = ["Business profile", "Generate", "Review & approve"];
 
@@ -232,6 +233,7 @@ export function OnboardingPage() {
           <div className="space-y-2">
             <h2 className="font-display text-[22px]">Building your engines</h2>
             <p className="text-[13px] text-muted-foreground">Turning your answers into source queries, a research brief and qualification rules…</p>
+            <Tagline className="pt-2" />
           </div>
           <div className="grid w-full gap-2">
             {CONFIG_KINDS.map((k, i) => (

@@ -43,6 +43,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/overlay";
 import { Logo } from "@/components/logo";
+import { Tagline } from "@/components/tagline";
 
 type NavItem = { to: string; label: string; short?: string; icon: LucideIcon };
 
@@ -134,6 +135,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="mt-auto border-t pt-3">
           <UserMenu />
+          <Tagline className="px-2 pt-3 text-[11px] text-muted-foreground/80" />
         </div>
       </aside>
 

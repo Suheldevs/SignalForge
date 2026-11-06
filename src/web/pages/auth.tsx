@@ -7,6 +7,7 @@ import { useMe } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { Wordmark } from "@/components/logo";
+import { Tagline } from "@/components/tagline";
 import { Skeleton } from "@/components/ui/misc";
 
 function AuthFrame({ title, subtitle, children, footer }: { title: string; subtitle: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode }) {
@@ -17,9 +18,7 @@ function AuthFrame({ title, subtitle, children, footer }: { title: string; subti
         <Wordmark />
         <div className="max-w-md">
           <p className="eyebrow mb-5">For software agencies</p>
-          <h2 className="font-display text-[40px] leading-[1.1] tracking-[-0.03em]">
-            Find the work <span className="text-signal">worth</span> winning.
-          </h2>
+          <Tagline variant="hero" />
           <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
             SignalForge reads project boards and tenders, researches every post against what you sell, and shows you why each one is worth a
             reply — with the evidence quoted.
@@ -46,6 +45,7 @@ function AuthFrame({ title, subtitle, children, footer }: { title: string; subti
       <main className="pt-safe pb-safe flex flex-col px-5 py-8 sm:px-10">
         <div className="lg:hidden">
           <Wordmark />
+          <Tagline className="mt-2" />
         </div>
         <div className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center py-10 animate-in-soft">
           <h1 className="font-display text-[26px] md:text-[28px]">{title}</h1>

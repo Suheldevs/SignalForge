@@ -6,6 +6,7 @@ import { match, navigate, usePath } from "@/lib/router";
 import { useMe, useTheme, WorkspaceContext } from "@/lib/session";
 import { TooltipProvider } from "@/components/ui/misc";
 import { Logo } from "@/components/logo";
+import { Tagline } from "@/components/tagline";
 import { AppShell } from "@/components/app-shell";
 import { LoginPage, SignupPage } from "@/pages/auth";
 import { OnboardingPage } from "@/pages/onboarding";
@@ -15,8 +16,9 @@ import { ActivityPage, ConfigPage, MembersPage, SettingsPage } from "@/pages/wor
 
 function Splash() {
   return (
-    <div className="flex min-h-svh items-center justify-center">
+    <div className="flex min-h-svh flex-col items-center justify-center gap-4">
       <Logo className="size-10 animate-pulse" />
+      <Tagline />
     </div>
   );
 }
