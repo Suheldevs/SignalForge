@@ -57,7 +57,7 @@ export default {
       (async () => {
         await enqueueDueRuns(env);
         // Stay well inside free-plan subrequest limits: ~1 fetch per job.
-        await processJobs(env, { maxJobs: 15, budgetMs: 25_000 });
+        await processJobs(env, { maxJobs: 20, budgetMs: 25_000, concurrency: 4 });
       })().catch((err) => console.error("cron failed", err)),
     );
   },

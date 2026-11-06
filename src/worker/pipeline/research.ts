@@ -66,5 +66,5 @@ export async function researchRecord(env: Env, cfg: IntelligenceConfig, r: Norma
   ]
     .filter(Boolean)
     .join("\n\n");
-  return callGeminiJson<RawAnswer>(env, { system: SYSTEM, prompt, schema: RESEARCH_SCHEMA, temperature: 0.1, maxOutputTokens: 1500 });
+  return callGeminiJson<RawAnswer>(env, { system: SYSTEM, prompt, schema: RESEARCH_SCHEMA, temperature: 0.1, maxOutputTokens: 4096 });
 }

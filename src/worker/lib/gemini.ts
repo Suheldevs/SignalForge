@@ -6,6 +6,8 @@ import type { Env } from "../env";
 
 const API_ROOT = "https://generativelanguage.googleapis.com/v1beta";
 export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+/** Used once when the primary model is overloaded (503) or rate-limited (429). */
+export const DEFAULT_FALLBACK_MODEL = "gemini-3.6-flash";
 
 export class GeminiError extends Error {
   constructor(
@@ -16,6 +18,7 @@ export class GeminiError extends Error {
     super(message);
     this.name = "GeminiError";
   }
+  overloaded = false;
 }
 
 export function hasGemini(env: Env): boolean {
@@ -37,7 +40,18 @@ export interface GeminiCall {
 
 export async function callGeminiJson<T>(env: Env, call: GeminiCall): Promise<{ data: T; model: string }> {
   if (!hasGemini(env)) throw new GeminiError("GEMINI_API_KEY is not configured", 503, false);
-  const model = modelFor(env);
+  const primary = modelFor(env);
+  const fallback = env.GEMINI_FALLBACK_MODEL?.trim() || DEFAULT_FALLBACK_MODEL;
+  try {
+    return await callModel<T>(env, primary, call);
+  } catch (e) {
+    const overloaded = e instanceof GeminiError && (e.status === 429 || e.overloaded);
+    if (!overloaded || fallback === primary) throw e;
+    return callModel<T>(env, fallback, call);
+  }
+}
+
+async function callModel<T>(env: Env, model: string, call: GeminiCall): Promise<{ data: T; model: string }> {
   const generationConfig: Record<string, unknown> = {
     temperature: call.temperature ?? 0.1,
     responseMimeType: "application/json",
@@ -78,7 +92,9 @@ export async function callGeminiJson<T>(env: Env, call: GeminiCall): Promise<{ d
     } catch {
       /* keep raw */
     }
-    throw new GeminiError(`Gemini ${res.status}: ${msg}`, res.status === 429 ? 429 : 502, retryable);
+    const err = new GeminiError(`Gemini ${res.status}: ${msg}`, res.status === 429 ? 429 : 502, retryable);
+    err.overloaded = res.status === 503;
+    throw err;
   }
 
   let envelope: { candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[] };

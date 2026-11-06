@@ -87,13 +87,26 @@ export async function enqueueDueRuns(env: Env): Promise<number> {
 
 /* ── Draining the queue ──────────────────────────────────────────────────── */
 
-export async function processJobs(env: Env, opts: { tenantId?: string; maxJobs: number; budgetMs: number }) {
+/** Drain the queue with a few jobs in flight at once. Jobs are almost entirely
+ *  network wait (source APIs, Gemini), so concurrency multiplies throughput
+ *  without adding meaningful CPU. Claims are atomic, so lanes never collide. */
+export async function processJobs(env: Env, opts: { tenantId?: string; maxJobs: number; budgetMs: number; concurrency?: number }) {
   const deadline = now() + opts.budgetMs;
   let processed = 0;
-  while (processed < opts.maxJobs && now() < deadline) {
-    const job = await claimJob(env.DB, opts.tenantId);
-    if (!job) break;
-    processed++;
+  const lane = async () => {
+    while (processed < opts.maxJobs && now() < deadline) {
+      const job = await claimJob(env.DB, opts.tenantId);
+      if (!job) return;
+      processed++;
+      await runJob(env, job);
+    }
+  };
+  await Promise.all(Array.from({ length: opts.concurrency ?? 4 }, lane));
+  return processed;
+}
+
+async function runJob(env: Env, job: JobRow) {
+  {
     try {
       if (job.run_id) {
         await env.DB.prepare("UPDATE runs SET status = 'running', started_at = COALESCE(started_at, ?) WHERE id = ? AND status = 'queued'")
@@ -110,7 +123,6 @@ export async function processJobs(env: Env, opts: { tenantId?: string; maxJobs: 
     }
     if (job.run_id) await settleRun(env.DB, job.run_id);
   }
-  return processed;
 }
 
 /* ── Collect ─────────────────────────────────────────────────────────────── */

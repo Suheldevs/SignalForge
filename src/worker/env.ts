@@ -3,6 +3,7 @@ export interface Env {
   ASSETS: Fetcher;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  GEMINI_FALLBACK_MODEL?: string;
   APP_NAME?: string;
   /** One-time secret that lets the very first owner create a workspace. */
   BOOTSTRAP_TOKEN?: string;
