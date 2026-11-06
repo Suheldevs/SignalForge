@@ -249,9 +249,29 @@ export async function researchCompany(env: Env, tenantId: string, leadId: string
       credits += SEARCH_CREDITS;
       try {
         const hits = await firecrawlSearch(env, q.trim(), 6);
-        const own = hits.find((h) => looksLikeOwnSite(h.url, id.companyName!));
-        domain = own ? registrableDomain(own.url) : null;
-        log("search", own ? `Found ${domain} for "${q}"` : `No official site among ${hits.length} results for "${q}"`);
+        // Several businesses can share a name: keep one candidate per domain and,
+        // if there's more than one, let the model match them against the post.
+        const own = hits.filter((h) => looksLikeOwnSite(h.url, id.companyName!)).filter((h, i, a) => a.findIndex((k) => registrableDomain(k.url) === registrableDomain(h.url)) === i);
+        let pick = own[0] ?? null;
+        if (own.length > 1 && hasLlm(env)) {
+          try {
+            const { data } = await callLlmJson<{ index: number | null; reason: string }>(env, {
+              system:
+                "Several websites share a company's name. Pick the one that is the organisation behind the post, judging only by the titles/descriptions given. " +
+                "Return its index, or null if none clearly fits.",
+              prompt: `POST:\n${postText.slice(0, 1500)}\n\nCANDIDATES:\n${own.map((h, i) => `${i}. ${h.url} — ${h.title} — ${h.description}`.slice(0, 300)).join("\n")}`,
+              schema: { type: "OBJECT", properties: { index: { type: "INTEGER", nullable: true }, reason: { type: "STRING" } }, required: ["index", "reason"] },
+              temperature: 0,
+              maxOutputTokens: 300,
+            });
+            pick = data.index != null && own[data.index] ? own[data.index]! : null;
+            log("match", pick ? `Chose ${registrableDomain(pick.url)} of ${own.length} same-name sites: ${data.reason}` : `None of ${own.length} same-name sites clearly matched`);
+          } catch {
+            /* keep the first match */
+          }
+        }
+        domain = pick ? registrableDomain(pick.url) : null;
+        log("search", pick ? `Found ${domain} for "${q}"` : `No official site among ${hits.length} results for "${q}"`);
       } catch (e) {
         log("search", `Search failed: ${e instanceof Error ? e.message : "error"}`);
         throw e; // transient: let the job retry
