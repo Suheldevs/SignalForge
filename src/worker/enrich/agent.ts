@@ -237,9 +237,16 @@ export async function researchCompany(env: Env, tenantId: string, leadId: string
   let domain = [...candidateDomains][0] ?? null;
   if (domain) log("website", `From the post: ${domain}`);
   if (!domain && id.companyName && hasFirecrawl(env)) {
-    if (await reserveCredits(env, tenantId, SEARCH_CREDITS)) {
+    // Plain name first (it finds the official site most often); the AI's more
+    // specific query only if that fails.
+    const queries = [id.companyName, id.searchQuery].filter((q, i, a): q is string => !!q && a.indexOf(q) === i).slice(0, 2);
+    for (const q of queries) {
+      if (domain) break;
+      if (!(await reserveCredits(env, tenantId, SEARCH_CREDITS))) {
+        log("search", "Daily research credit limit reached — skipped web search");
+        break;
+      }
       credits += SEARCH_CREDITS;
-      const q = id.searchQuery || `"${id.companyName}" ${id.location ?? ""} official website`;
       try {
         const hits = await firecrawlSearch(env, q.trim(), 6);
         const own = hits.find((h) => looksLikeOwnSite(h.url, id.companyName!));
@@ -249,8 +256,6 @@ export async function researchCompany(env: Env, tenantId: string, leadId: string
         log("search", `Search failed: ${e instanceof Error ? e.message : "error"}`);
         throw e; // transient: let the job retry
       }
-    } else {
-      log("search", "Daily research credit limit reached — skipped web search");
     }
   }
 

@@ -1,6 +1,10 @@
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
+  /** Binding to this same Worker, used to fan jobs out to fresh invocations. */
+  SELF?: Fetcher;
+  /** Shared secret for /api/internal/* (only the cron calls it). */
+  INTERNAL_TOKEN?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
   GEMINI_FALLBACK_MODEL?: string;

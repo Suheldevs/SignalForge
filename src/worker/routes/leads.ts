@@ -9,6 +9,9 @@ import { HttpError, newId, now, parseJson } from "../lib/util";
 import { queueCompanyResearch } from "../enrich/agent";
 import { processJobs } from "../pipeline/runner";
 import { creditsUsedToday } from "../enrich/providers";
+import { draftOutreach } from "../enrich/outreach";
+import type { Person } from "../enrich/contacts";
+import { BusinessProfile } from "../../shared/schemas";
 
 export const leads = new Hono<AppEnv>();
 
@@ -228,6 +231,46 @@ leads.post("/:id/enrich", async (c) => {
   await queueCompanyResearch(c.env, tenantId, lead.id, "manual", c.get("user").id);
   c.executionCtx.waitUntil(processJobs(c.env, { tenantId, maxJobs: 1, budgetMs: 60_000, concurrency: 1, types: ["enrich"] }).catch(() => 0));
   return c.json({ queued: true, creditsUsedToday: used, dailyCredits: cap?.cap ?? 0 });
+});
+
+/** Draft a first message (email / LinkedIn / platform reply). Never sends anything. */
+leads.post("/:id/draft", async (c) => {
+  const { tenantId } = c.get("tenant");
+  const body = z
+    .object({
+      channel: z.enum(["email", "linkedin", "platform"]),
+      tone: z.enum(["concise", "friendly", "formal"]).default("concise"),
+      person: z.string().max(120).optional(),
+    })
+    .parse(await c.req.json());
+  const db = c.env.DB;
+  const row = await db
+    .prepare(
+      `SELECT l.id, l.title, s.source, s.url, s.body, r.extraction, lr.company, lr.people, bp.data AS profile
+       FROM leads l JOIN source_records s ON s.id = l.source_record_id
+       JOIN research_records r ON r.id = l.research_id AND r.tenant_id = l.tenant_id
+       LEFT JOIN lead_research lr ON lr.lead_id = l.id AND lr.tenant_id = l.tenant_id
+       LEFT JOIN business_profiles bp ON bp.tenant_id = l.tenant_id
+       WHERE l.id = ? AND l.tenant_id = ?`,
+    )
+    .bind(c.req.param("id"), tenantId)
+    .first<{ id: string; title: string; source: string; url: string; body: string; extraction: string | null; company: string | null; people: string | null; profile: string | null }>();
+  if (!row) throw new HttpError(404, "Lead not found");
+  const people = parseJson<Person[]>(row.people, []);
+  const recipient = (body.person ? people.find((p) => p.name === body.person) : people[0]) ?? null;
+  const profile = BusinessProfile.safeParse(parseJson(row.profile, {}));
+  const { draft, model } = await draftOutreach(c.env, {
+    channel: body.channel,
+    tone: body.tone,
+    lead: { title: row.title, source: row.source, url: row.url, body: row.body },
+    extraction: parseJson<Extraction | null>(row.extraction, null),
+    company: parseJson(row.company, null),
+    recipient,
+    agency: profile.success ? profile.data : null,
+    sender: { name: c.get("user").name },
+  });
+  await eventStmt(db, tenantId, c.get("user").id, "lead", row.id, "draft", { channel: body.channel }).run();
+  return c.json({ draft, model, recipient: recipient?.name ?? null });
 });
 
 leads.post("/:id/notes", async (c) => {

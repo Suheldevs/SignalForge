@@ -23,7 +23,7 @@ runs.post("/", async (c) => {
   requireRole(c, "admin");
   const { tenantId } = c.get("tenant");
   const res = await startRun(c.env, tenantId, "manual", c.get("user").id);
-  c.executionCtx.waitUntil(processJobs(c.env, { tenantId, maxJobs: 10, budgetMs: 25_000 }).catch(() => 0));
+  c.executionCtx.waitUntil(processJobs(c.env, { tenantId, maxJobs: 4, budgetMs: 25_000, concurrency: 2 }).catch(() => 0));
   return c.json(res);
 });
 

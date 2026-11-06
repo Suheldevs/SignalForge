@@ -33,6 +33,20 @@ app.use("/api/*", async (c, next) => {
 app.use("/api/*", csrfGuard);
 
 app.get("/api/health", (c) => c.json({ ok: true }));
+
+/** Internal: drain a few jobs in this (fresh) invocation. Called by the cron via SELF. */
+app.post("/api/internal/drain", async (c) => {
+  const token = c.env.INTERNAL_TOKEN;
+  if (!token || c.req.header("x-internal") !== token) return c.json({ error: "Not found" }, 404);
+  const body = (await c.req.json().catch(() => ({}))) as { types?: ("collect" | "research" | "enrich")[]; maxJobs?: number; concurrency?: number };
+  const n = await processJobs(c.env, {
+    types: body.types,
+    maxJobs: Math.min(body.maxJobs ?? 4, 6),
+    concurrency: Math.min(body.concurrency ?? 2, 4),
+    budgetMs: 25_000,
+  });
+  return c.json({ processed: n });
+});
 app.route("/api/auth/google", google);
 app.route("/api/auth", auth);
 
@@ -50,6 +64,27 @@ app.route("/api/ext", ext);
 app.all("/api/*", (c) => c.json({ error: "Not found" }, 404));
 app.all("*", (c) => c.env.ASSETS.fetch(c.req.raw));
 
+/** Free-plan Workers allow ~50 D1 queries per invocation and a research job uses
+ *  ~8, so one invocation can't do much. Fan out to fresh invocations via SELF:
+ *  5 children × 4 jobs for crawl/research, 1 child for company research. */
+async function drainFanOut(env: Env) {
+  if (!env.SELF || !env.INTERNAL_TOKEN) {
+    await processJobs(env, { maxJobs: 4, budgetMs: 25_000, concurrency: 2 });
+    return;
+  }
+  const call = (body: unknown) =>
+    env.SELF!.fetch("https://signalforge.internal/api/internal/drain", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-sf": "1", "x-internal": env.INTERNAL_TOKEN! },
+      body: JSON.stringify(body),
+    });
+  const jobs = [
+    ...Array.from({ length: 5 }, () => call({ types: ["collect", "research"], maxJobs: 4, concurrency: 2 })),
+    call({ types: ["enrich"], maxJobs: 1, concurrency: 1 }),
+  ];
+  await Promise.allSettled(jobs);
+}
+
 export default {
   fetch: app.fetch,
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
@@ -57,9 +92,7 @@ export default {
       (async () => {
         await enqueueDueRuns(env);
         // Stay well inside free-plan subrequest limits: ~1 fetch per job.
-        await processJobs(env, { maxJobs: 16, budgetMs: 25_000, concurrency: 4 });
-        // Company research is heavier (search + several page reads): a small lane of its own.
-        await processJobs(env, { maxJobs: 2, budgetMs: 25_000, concurrency: 2, types: ["enrich"] });
+        await drainFanOut(env);
       })().catch((err) => console.error("cron failed", err)),
     );
   },

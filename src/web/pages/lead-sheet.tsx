@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/overlay";
 import { DemandBadge, ScorePill } from "./board";
 import { CompanyPanel } from "@/components/company-panel";
+import { OutreachPanel } from "@/components/outreach-panel";
 
 const STATUS_DOT: Record<LeadStatus, string> = { new: "bg-info", reviewing: "bg-warning", qualified: "bg-success", dismissed: "bg-muted-foreground" };
 
@@ -233,6 +234,7 @@ export function LeadSheet({ leadId, onClose }: { leadId: string; onClose: () => 
               )}
 
               <CompanyPanel leadId={lead.id} research={data.research} onChange={reload} />
+              <OutreachPanel leadId={lead.id} source={lead.source} url={lead.url} research={data.research} onChange={reload} />
 
               {/* Why */}
               <section className="mb-8">
@@ -364,6 +366,12 @@ function describe(action: string, d: Record<string, unknown>) {
       return d.to ? "assigned an owner" : "unassigned";
     case "note":
       return "added a note";
+    case "draft":
+      return `drafted a ${d.channel === "platform" ? "platform reply" : d.channel} message`;
+    case "researched":
+      return `researched the company (${d.contacts} contacts, ${d.people} people)`;
+    case "promoted":
+      return "added it despite the filters";
     case "contact":
       return "updated the contact path";
     default:

@@ -17,6 +17,9 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Self-binding: the cron fans work out to fresh invocations, each with its own
+  // per-invocation limits (D1 queries, subrequests).
+  "services": [{ "binding": "SELF", "service": "signalforge" }],
   // Every 15 minutes: enqueue due crawls, then drain a small batch of jobs.
   "triggers": { "crons": ["*/15 * * * *"] },
   "vars": {
