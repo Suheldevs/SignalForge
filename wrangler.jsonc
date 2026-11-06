@@ -1,0 +1,28 @@
+{
+  "name": "signalforge",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist/web",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "signalforge",
+      "database_id": "ba96c168-e3f5-441f-88fa-4d31747fbd27",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Every 15 minutes: enqueue due crawls, then drain a small batch of jobs.
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "vars": {
+    "GEMINI_MODEL": "gemini-3.5-flash-lite",
+    "APP_NAME": "SignalForge",
+    "GOOGLE_CLIENT_ID": "2797033621-ojs9smo5l80phhg08acpb62vm0lomn5t.apps.googleusercontent.com"
+  }
+  // Secrets: GEMINI_API_KEY, BOOTSTRAP_TOKEN, GOOGLE_CLIENT_SECRET (wrangler secret put ...)
+}

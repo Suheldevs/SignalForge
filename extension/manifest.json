@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "SignalForge Capture",
+  "version": "1.0.0",
+  "description": "Send the project post you're reading — Upwork, LinkedIn, Reddit, X, Freelancer or any page — to SignalForge. It's researched and scored against your workspace in seconds.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://signalforge-9ny.pages.dev/*", "https://signalforge.suhel-f75.workers.dev/*"],
+  "optional_host_permissions": ["https://*/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Capture this post to SignalForge",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" }
+  },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+S" }, "description": "Open SignalForge Capture" }
+  }
+}

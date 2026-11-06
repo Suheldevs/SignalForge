@@ -1,0 +1,9 @@
+// Pages site for signalforge.pages.dev. Serves the built SPA (../dist/web) and
+// forwards /api/* to the `signalforge` Worker (../wrangler.jsonc), which also
+// runs the cron. Deploy the Worker first, then: npx wrangler pages deploy (from pages/).
+{
+  "name": "signalforge",
+  "pages_build_output_dir": "../dist/web",
+  "compatibility_date": "2026-01-01",
+  "services": [{ "binding": "API", "service": "signalforge" }]
+}

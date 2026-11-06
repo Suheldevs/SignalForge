@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+*.log
+src/web/public/signalforge-capture.zip
