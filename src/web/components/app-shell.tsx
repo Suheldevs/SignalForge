@@ -105,11 +105,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         to={`${base}/${item.to}`}
         className={cn(
           "group relative flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors",
-          active ? "bg-card font-medium text-foreground shadow-card" : "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
+          active ? "bg-primary/10 font-medium text-primary" : "text-foreground/75 hover:bg-accent hover:text-foreground",
         )}
       >
-        {active && <span className="absolute -left-3 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-primary" />}
-        <item.icon className={cn("size-[15px]", active ? "text-foreground" : "opacity-70")} strokeWidth={1.8} />
+        <item.icon className={cn("size-[15px]", active ? "text-primary" : "opacity-70")} strokeWidth={1.8} />
         {item.label}
       </Link>
     );
@@ -147,7 +146,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               onClick={() => setCmd(true)}
               aria-label="Search"
-              className="ml-auto flex size-10 items-center justify-center rounded-full text-foreground/80 active:bg-accent"
+              className="ml-auto flex size-10 items-center justify-center rounded-full text-primary active:bg-primary/10"
             >
               <Search className="size-[18px]" />
             </button>
@@ -165,14 +164,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             const active = isActive(`${base}/${n.to}`);
             return (
               <Link key={n.to} to={`${base}/${n.to}`} className="relative flex flex-col items-center justify-center gap-1 text-[10.5px] font-medium">
-                {active && <span className="absolute top-0 h-[2px] w-8 rounded-b-full bg-primary" />}
-                <n.icon className={cn("size-[21px]", active ? "text-foreground" : "text-muted-foreground")} strokeWidth={active ? 2.1 : 1.7} />
-                <span className={active ? "text-foreground" : "text-muted-foreground"}>{n.short ?? n.label}</span>
+                <span className={cn("flex h-7 w-12 items-center justify-center rounded-full transition-colors", active && "bg-primary/10")}>
+                  <n.icon className={cn("size-[20px]", active ? "text-primary" : "text-muted-foreground/80")} strokeWidth={active ? 2.2 : 1.7} />
+                </span>
+                <span className={active ? "font-semibold text-primary" : "text-muted-foreground"}>{n.short ?? n.label}</span>
               </Link>
             );
           })}
           <button onClick={() => setMore(true)} className="flex flex-col items-center justify-center gap-1 text-[10.5px] font-medium text-muted-foreground">
-            <Menu className="size-[21px]" strokeWidth={1.7} />
+            <span className="flex h-7 w-12 items-center justify-center rounded-full">
+              <Menu className="size-[20px] text-muted-foreground/80" strokeWidth={1.7} />
+            </span>
             More
           </button>
         </div>
@@ -201,7 +203,7 @@ function MoreSheet({ open, onOpenChange, base }: { open: boolean; onOpenChange: 
               to={`${base}/${n.to}`}
               className={cn("flex h-12 items-center gap-3 rounded-lg px-3 text-[15px]", isActive(`${base}/${n.to}`) ? "bg-accent font-medium" : "active:bg-accent")}
             >
-              <n.icon className="size-5 text-muted-foreground" strokeWidth={1.7} />
+              <n.icon className="size-5 text-primary" strokeWidth={1.8} />
               {n.label}
             </Link>
           ))}

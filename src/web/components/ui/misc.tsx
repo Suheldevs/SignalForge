@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 /* Badge */
 export const badgeVariants = cva(
-  "inline-flex items-center gap-1 whitespace-nowrap rounded-[4px] border px-1.5 py-[3px] text-[11px] font-medium leading-none [&_svg]:size-3",
+  "inline-flex items-center gap-1 whitespace-nowrap rounded-[4px] border px-1.5 py-[3px] font-mono text-[10.5px] font-medium leading-none [&_svg]:size-3",
   {
     variants: {
       variant: {

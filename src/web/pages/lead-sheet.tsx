@@ -30,6 +30,7 @@ import {
   SheetContent,
 } from "@/components/ui/overlay";
 import { DemandBadge, ScorePill } from "./board";
+import { CompanyPanel } from "@/components/company-panel";
 
 const STATUS_DOT: Record<LeadStatus, string> = { new: "bg-info", reviewing: "bg-warning", qualified: "bg-success", dismissed: "bg-muted-foreground" };
 
@@ -230,6 +231,8 @@ export function LeadSheet({ leadId, onClose }: { leadId: string; onClose: () => 
                   </div>
                 </div>
               )}
+
+              <CompanyPanel leadId={lead.id} research={data.research} onChange={reload} />
 
               {/* Why */}
               <section className="mb-8">

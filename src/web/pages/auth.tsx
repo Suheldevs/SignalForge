@@ -42,7 +42,7 @@ function AuthFrame({ title, subtitle, children, footer }: { title: string; subti
       </aside>
 
       {/* Form */}
-      <main className="pt-safe pb-safe flex flex-col px-5 py-8 sm:px-10">
+      <main className="flex flex-col px-5 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-[calc(1.75rem+env(safe-area-inset-top))] sm:px-10">
         <div className="lg:hidden">
           <Wordmark />
           <Tagline className="mt-2" />

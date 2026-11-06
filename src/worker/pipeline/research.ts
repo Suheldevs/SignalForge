@@ -3,7 +3,7 @@
 import type { Env } from "../env";
 import type { IntelligenceConfig } from "../../shared/schemas";
 import type { NormalizedRecord } from "../sources/types";
-import { callGeminiJson } from "../lib/gemini";
+import { callLlmJson } from "../lib/llm";
 import type { RawAnswer } from "./evidence";
 
 const S = { type: "STRING" };
@@ -66,5 +66,5 @@ export async function researchRecord(env: Env, cfg: IntelligenceConfig, r: Norma
   ]
     .filter(Boolean)
     .join("\n\n");
-  return callGeminiJson<RawAnswer>(env, { system: SYSTEM, prompt, schema: RESEARCH_SCHEMA, temperature: 0.1, maxOutputTokens: 4096 });
+  return callLlmJson<RawAnswer>(env, { system: SYSTEM, prompt, schema: RESEARCH_SCHEMA, temperature: 0.1, maxOutputTokens: 4096 });
 }

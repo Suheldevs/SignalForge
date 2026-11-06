@@ -4,7 +4,7 @@
  *  deterministic so a model cannot silently change what qualifies. */
 import type { Env } from "../env";
 import { CrawlerConfig, IntelligenceConfig, type BusinessProfile, type EngineConfigs } from "../../shared/schemas";
-import { callGeminiJson, hasGemini } from "../lib/gemini";
+import { callLlmJson, hasLlm } from "../lib/llm";
 import { defaultConfigs } from "./defaults";
 
 interface Suggestion {
@@ -59,10 +59,10 @@ export async function generateConfigs(
   profile: BusinessProfile,
 ): Promise<{ configs: EngineConfigs; origin: "generated" | "default"; warning?: string }> {
   const base = defaultConfigs(profile);
-  if (!hasGemini(env)) return { configs: base, origin: "default", warning: "AI not configured — using defaults." };
+  if (!hasLlm(env)) return { configs: base, origin: "default", warning: "AI not configured — using defaults." };
 
   try {
-    const { data } = await callGeminiJson<Suggestion>(env, {
+    const { data } = await callLlmJson<Suggestion>(env, {
       system:
         "You configure a lead-discovery system for a software services agency. Return short, concrete search terms. " +
         "Freelancer queries are 1-3 word skill/project searches for freelancer.com. Hacker News queries are phrases a " +

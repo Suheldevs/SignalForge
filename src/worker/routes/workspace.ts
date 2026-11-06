@@ -10,7 +10,8 @@ import { HttpError, newId, now, parseJson, randomToken, sha256, utcDay } from ".
 import { activateVersion, createVersion, latestByStatus, listVersions } from "../config/store";
 import { generateConfigs } from "../config/generate";
 import { sourceInfo } from "../sources";
-import { hasGemini, modelFor } from "../lib/gemini";
+import { hasLlm, llmLabel } from "../lib/llm";
+import { creditsUsedToday } from "../enrich/providers";
 
 export const workspace = new Hono<AppEnv>();
 
@@ -24,7 +25,7 @@ workspace.get("/", async (c) => {
   const db = c.env.DB;
   const [tenant, counts, usage, lastRun] = await Promise.all([
     db
-      .prepare("SELECT id, name, slug, onboarding_state, daily_ai_budget, crawl_interval_hours, next_crawl_at, created_at FROM tenants WHERE id = ?")
+      .prepare("SELECT id, name, slug, onboarding_state, daily_ai_budget, daily_research_credits, crawl_interval_hours, next_crawl_at, created_at FROM tenants WHERE id = ?")
       .bind(tenantId)
       .first(),
     db
@@ -42,7 +43,9 @@ workspace.get("/", async (c) => {
     role,
     leadCounts: Object.fromEntries(counts.results.map((r) => [r.status, r.n])),
     aiCallsToday: usage?.calls ?? 0,
-    ai: { configured: hasGemini(c.env), model: modelFor(c.env) },
+    researchCreditsToday: await creditsUsedToday(c.env, tenantId),
+    research: { configured: !!c.env.FIRECRAWL_API_KEY },
+    ai: { configured: hasLlm(c.env), model: llmLabel(c.env) },
     lastRun: lastRun ? { ...lastRun, stats: parseJson(lastRun.stats, {}) } : null,
   });
 });
@@ -169,12 +172,14 @@ workspace.patch("/settings", async (c) => {
       name: z.string().trim().min(1).max(80).optional(),
       dailyAiBudget: z.number().int().min(0).max(1000).optional(),
       crawlIntervalHours: z.number().int().min(0).max(168).optional(),
+      dailyResearchCredits: z.number().int().min(0).max(500).optional(),
     })
     .parse(await c.req.json());
   const db = c.env.DB;
   const stmts: D1PreparedStatement[] = [];
   if (body.name) stmts.push(db.prepare("UPDATE tenants SET name = ? WHERE id = ?").bind(body.name, tenantId));
   if (body.dailyAiBudget != null) stmts.push(db.prepare("UPDATE tenants SET daily_ai_budget = ? WHERE id = ?").bind(body.dailyAiBudget, tenantId));
+  if (body.dailyResearchCredits != null) stmts.push(db.prepare("UPDATE tenants SET daily_research_credits = ? WHERE id = ?").bind(body.dailyResearchCredits, tenantId));
   if (body.crawlIntervalHours != null) {
     // 0 = manual only.
     stmts.push(

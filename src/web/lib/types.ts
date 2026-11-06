@@ -1,4 +1,5 @@
 import type { ConfigKind, EngineConfigs, Extraction, LeadStatus, ScoreResult } from "@shared/schemas";
+import type { Research } from "@/components/company-panel";
 
 export interface BoardLead {
   id: string;
@@ -39,6 +40,7 @@ export interface LeadDetail {
   meta: Record<string, unknown>;
   notes: { id: string; body: string; created_at: number; user_name: string | null }[];
   history: { action: string; detail: Record<string, unknown>; created_at: number; user_name: string | null }[];
+  research: Research | null;
 }
 
 export interface ConfigRow<K extends ConfigKind = ConfigKind> {
@@ -80,6 +82,7 @@ export interface Overview {
     name: string;
     onboarding_state: string;
     daily_ai_budget: number;
+    daily_research_credits: number;
     crawl_interval_hours: number;
     next_crawl_at: number | null;
   };
@@ -87,5 +90,7 @@ export interface Overview {
   leadCounts: Record<string, number>;
   aiCallsToday: number;
   ai: { configured: boolean; model: string };
+  researchCreditsToday: number;
+  research: { configured: boolean };
   lastRun: RunRow | null;
 }

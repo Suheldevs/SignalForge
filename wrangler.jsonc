@@ -20,9 +20,10 @@
   // Every 15 minutes: enqueue due crawls, then drain a small batch of jobs.
   "triggers": { "crons": ["*/15 * * * *"] },
   "vars": {
+    "OPENAI_MODEL": "gpt-6-luna",
     "GEMINI_MODEL": "gemini-3.5-flash-lite",
     "APP_NAME": "SignalForge",
     "GOOGLE_CLIENT_ID": "2797033621-ojs9smo5l80phhg08acpb62vm0lomn5t.apps.googleusercontent.com"
   }
-  // Secrets: GEMINI_API_KEY, BOOTSTRAP_TOKEN, GOOGLE_CLIENT_SECRET (wrangler secret put ...)
+  // Secrets: OPENAI_API_KEY, GEMINI_API_KEY, FIRECRAWL_API_KEY, BOOTSTRAP_TOKEN, GOOGLE_CLIENT_SECRET (wrangler secret put ...)
 }

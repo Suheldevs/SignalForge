@@ -4,7 +4,7 @@
 import type { Env } from "../env";
 import { newId, now } from "../lib/util";
 
-export type JobType = "collect" | "research";
+export type JobType = "collect" | "research" | "enrich";
 
 export interface JobRow {
   id: string;
@@ -33,12 +33,13 @@ export function enqueueStmt(
 }
 
 /** Claim one ready job (optionally for one tenant). Returns null when idle. */
-export async function claimJob(db: D1Database, tenantId?: string): Promise<JobRow | null> {
+export async function claimJob(db: D1Database, tenantId?: string, types: JobType[] = ["collect", "research"]): Promise<JobRow | null> {
   const t = now();
   const where = `((status = 'pending' AND run_after <= ?1) OR (status = 'running' AND locked_until < ?1))`;
+  const typeList = types.map((x) => `'${x}'`).join(",");
   const candidate = await db
     .prepare(
-      `SELECT * FROM jobs WHERE ${where} ${tenantId ? "AND tenant_id = ?2" : ""}
+      `SELECT * FROM jobs WHERE ${where} AND type IN (${typeList}) ${tenantId ? "AND tenant_id = ?2" : ""}
        ORDER BY CASE type WHEN 'collect' THEN 0 ELSE 1 END, run_after LIMIT 1`,
     )
     .bind(...(tenantId ? [t, tenantId] : [t]))

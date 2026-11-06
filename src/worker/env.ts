@@ -4,6 +4,11 @@ export interface Env {
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
   GEMINI_FALLBACK_MODEL?: string;
+  /** Company research agent (web search + JS page rendering). Secret. */
+  FIRECRAWL_API_KEY?: string;
+  /** Primary LLM (OpenAI Responses API). Secret; OPENAI_MODEL is a var. */
+  OPENAI_API_KEY?: string;
+  OPENAI_MODEL?: string;
   APP_NAME?: string;
   /** One-time secret that lets the very first owner create a workspace. */
   BOOTSTRAP_TOKEN?: string;

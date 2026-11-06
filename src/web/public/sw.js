@@ -2,7 +2,7 @@
 // - /api/* is never cached (lead data must always be live and tenant-private).
 // - Hashed build assets are cache-first (they never change once built).
 // - Navigations are network-first, falling back to the cached shell offline.
-const VERSION = "sf-shell-v2";
+const VERSION = "sf-shell-v3";
 const SHELL = ["/", "/manifest.webmanifest", "/icon-192.png"];
 
 self.addEventListener("install", (e) => {

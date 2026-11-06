@@ -6,6 +6,9 @@ import type { AppEnv } from "../env";
 import { LEAD_STATUSES, type Extraction, type ScoreResult } from "../../shared/schemas";
 import { eventStmt } from "../lib/events";
 import { HttpError, newId, now, parseJson } from "../lib/util";
+import { queueCompanyResearch } from "../enrich/agent";
+import { processJobs } from "../pipeline/runner";
+import { creditsUsedToday } from "../enrich/providers";
 
 export const leads = new Hono<AppEnv>();
 
@@ -134,7 +137,7 @@ leads.get("/:id", async (c) => {
     .bind(c.req.param("id"), tenantId)
     .first<Record<string, unknown>>();
   if (!lead) throw new HttpError(404, "Lead not found");
-  const [notes, history] = await Promise.all([
+  const [notes, history, research] = await Promise.all([
     db
       .prepare(
         `SELECT n.id, n.body, n.created_at, u.name AS user_name FROM lead_notes n LEFT JOIN users u ON u.id = n.user_id
@@ -149,6 +152,10 @@ leads.get("/:id", async (c) => {
       )
       .bind(tenantId, lead.id)
       .all<{ detail: string } & Record<string, unknown>>(),
+    db
+      .prepare("SELECT status, trigger, company, contacts, people, steps, note, credits_used, updated_at FROM lead_research WHERE lead_id = ? AND tenant_id = ?")
+      .bind(lead.id, tenantId)
+      .first<Record<string, string | number | null>>(),
   ]);
   const { extraction, score_json, meta, ...rest } = lead;
   return c.json({
@@ -158,6 +165,15 @@ leads.get("/:id", async (c) => {
     meta: parseJson(meta as string, {}),
     notes: notes.results,
     history: history.results.map((h) => ({ ...h, detail: parseJson(h.detail, {}) })),
+    research: research
+      ? {
+          ...research,
+          company: parseJson(research.company as string, null),
+          contacts: parseJson(research.contacts as string, []),
+          people: parseJson(research.people as string, []),
+          steps: parseJson(research.steps as string, []),
+        }
+      : null,
   });
 });
 
@@ -190,7 +206,28 @@ leads.patch("/:id", async (c) => {
   if (body.ownerId !== undefined && body.ownerId !== lead.owner_id) stmts.push(eventStmt(db, tenantId, user.id, "lead", lead.id, "owner", { to: body.ownerId }));
   if (body.contactNote !== undefined) stmts.push(eventStmt(db, tenantId, user.id, "lead", lead.id, "contact", {}));
   await db.batch(stmts);
+  // Qualifying a lead is the moment contacts matter: research it if we haven't.
+  if (body.status === "qualified" && lead.status !== "qualified") {
+    const has = await db.prepare("SELECT 1 AS x FROM lead_research WHERE lead_id = ? AND tenant_id = ?").bind(lead.id, tenantId).first();
+    if (!has) {
+      await queueCompanyResearch(c.env, tenantId, lead.id, "auto", user.id);
+      c.executionCtx.waitUntil(processJobs(c.env, { tenantId, maxJobs: 1, budgetMs: 60_000, concurrency: 1, types: ["enrich"] }).catch(() => 0));
+    }
+  }
   return c.json({ ok: true });
+});
+
+/** "Find contacts": run the company research agent for this lead now. */
+leads.post("/:id/enrich", async (c) => {
+  const { tenantId } = c.get("tenant");
+  const db = c.env.DB;
+  const lead = await db.prepare("SELECT id FROM leads WHERE id = ? AND tenant_id = ?").bind(c.req.param("id"), tenantId).first<{ id: string }>();
+  if (!lead) throw new HttpError(404, "Lead not found");
+  const cap = await db.prepare("SELECT daily_research_credits AS cap FROM tenants WHERE id = ?").bind(tenantId).first<{ cap: number }>();
+  const used = await creditsUsedToday(c.env, tenantId);
+  await queueCompanyResearch(c.env, tenantId, lead.id, "manual", c.get("user").id);
+  c.executionCtx.waitUntil(processJobs(c.env, { tenantId, maxJobs: 1, budgetMs: 60_000, concurrency: 1, types: ["enrich"] }).catch(() => 0));
+  return c.json({ queued: true, creditsUsedToday: used, dailyCredits: cap?.cap ?? 0 });
 });
 
 leads.post("/:id/notes", async (c) => {

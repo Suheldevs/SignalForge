@@ -9,7 +9,8 @@ import { GeminiError } from "../lib/gemini";
 import { eventStmt } from "../lib/events";
 import { HttpError, newId, now, parseJson, sha256, utcDay } from "../lib/util";
 import { buildExtraction } from "./evidence";
-import { bumpStatStmt, claimJob, completeJob, deferJob, enqueueStmt, failJob, settleRun, type JobRow } from "./jobs";
+import { bumpStatStmt, claimJob, completeJob, deferJob, enqueueStmt, failJob, settleRun, type JobRow, type JobType } from "./jobs";
+import { queueCompanyResearch, researchCompany } from "../enrich/agent";
 import { prefilter } from "./prefilter";
 import { researchRecord } from "./research";
 import { scoreExtraction } from "./score";
@@ -90,12 +91,12 @@ export async function enqueueDueRuns(env: Env): Promise<number> {
 /** Drain the queue with a few jobs in flight at once. Jobs are almost entirely
  *  network wait (source APIs, Gemini), so concurrency multiplies throughput
  *  without adding meaningful CPU. Claims are atomic, so lanes never collide. */
-export async function processJobs(env: Env, opts: { tenantId?: string; maxJobs: number; budgetMs: number; concurrency?: number }) {
+export async function processJobs(env: Env, opts: { tenantId?: string; maxJobs: number; budgetMs: number; concurrency?: number; types?: JobType[] }) {
   const deadline = now() + opts.budgetMs;
   let processed = 0;
   const lane = async () => {
     while (processed < opts.maxJobs && now() < deadline) {
-      const job = await claimJob(env.DB, opts.tenantId);
+      const job = await claimJob(env.DB, opts.tenantId, opts.types);
       if (!job) return;
       processed++;
       await runJob(env, job);
@@ -114,11 +115,21 @@ async function runJob(env: Env, job: JobRow) {
           .run();
       }
       if (job.type === "collect") await handleCollect(env, job);
-      else await handleResearch(env, job);
+      else if (job.type === "enrich") {
+        const p = parseJson<{ leadId: string; trigger: "auto" | "manual"; userId: string | null }>(job.payload, { leadId: "", trigger: "auto", userId: null });
+        await researchCompany(env, job.tenant_id, p.leadId, p.trigger, p.userId);
+        await completeJob(env.DB, job);
+      } else await handleResearch(env, job);
     } catch (err) {
       const retryable =
         err instanceof SourceError ? err.retryable : err instanceof GeminiError ? err.retryable : true;
       const outcome = await failJob(env.DB, job, err, retryable, err instanceof SourceError ? err.retryAfterMs : undefined);
+      if (job.type === "enrich") {
+        const leadId = parseJson<{ leadId: string }>(job.payload, { leadId: "" }).leadId;
+        await env.DB.prepare("UPDATE lead_research SET status = ?, note = ?, updated_at = ? WHERE lead_id = ? AND tenant_id = ?")
+          .bind(outcome === "retry" ? "queued" : "failed", outcome === "retry" ? "Retrying shortly…" : `Research failed: ${err instanceof Error ? err.message.slice(0, 160) : "error"}`, now(), leadId, job.tenant_id)
+          .run();
+      }
       if (job.run_id) await bumpStatStmt(env.DB, job.run_id, outcome === "retry" ? "retries" : `${job.type}_failed`).run();
     }
     if (job.run_id) await settleRun(env.DB, job.run_id);
@@ -404,6 +415,7 @@ export async function researchSource(env: Env, input: ResearchInput): Promise<Re
     );
   }
   await db.batch(stmts);
+  if (leadId && score.priority === "high") await queueCompanyResearch(env, tenantId, leadId, "auto", null);
   return {
     status: score.passed ? "lead" : "filtered",
     researchId,
