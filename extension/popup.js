@@ -25,7 +25,7 @@ let picked = new Set();
 
 function ring(score) {
   const s = Math.max(0, Math.min(100, score ?? 0));
-  const color = s >= 75 ? "var(--success)" : s >= 55 ? "var(--warning)" : "var(--muted)";
+  const color = s >= 75 ? "var(--signal)" : s >= 55 ? "var(--fg)" : "var(--muted)";
   const c = 2 * Math.PI * 14;
   return `<div class="ring"><svg viewBox="0 0 34 34" style="transform:rotate(-90deg)"><circle cx="17" cy="17" r="14" stroke="var(--border)" stroke-width="3" fill="none"/><circle cx="17" cy="17" r="14" stroke="${color}" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - s / 100)}"/></svg><span>${score ?? "–"}</span></div>`;
 }

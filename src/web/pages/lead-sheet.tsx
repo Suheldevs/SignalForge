@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
   CircleDashed,
   Lightbulb,
   Send,
@@ -50,7 +51,7 @@ function StateIcon({ f }: { f: ExtractedField }) {
 
 function Prop({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid min-h-8 grid-cols-[132px_1fr] items-center gap-3 rounded-md px-2 py-1 text-[13px] transition-colors hover:bg-accent/60">
+    <div className="grid min-h-9 grid-cols-[108px_1fr] items-center gap-3 rounded-md px-2 py-1 text-[13px] transition-colors hover:bg-accent/60 md:grid-cols-[132px_1fr]">
       <span className="text-muted-foreground">{label}</span>
       <div className="min-w-0">{children}</div>
     </div>
@@ -58,7 +59,7 @@ function Prop({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function Heading({ children }: { children: React.ReactNode }) {
-  return <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{children}</h3>;
+  return <h3 className="eyebrow mb-3 flex items-center gap-3 after:h-px after:flex-1 after:bg-border">{children}</h3>;
 }
 
 export function LeadSheet({ leadId, onClose }: { leadId: string; onClose: () => void }) {
@@ -103,28 +104,31 @@ export function LeadSheet({ leadId, onClose }: { leadId: string; onClose: () => 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <SheetContent aria-describedby={undefined}>
-        <div className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
+        <div className="pt-safe shrink-0 border-b bg-background/90 backdrop-blur"><div className="flex h-14 items-center gap-2 px-3 md:h-12 md:px-4">
+          <Button variant="ghost" size="sm" className="-ml-1 md:hidden" onClick={onClose}>
+            <ChevronLeft /> Board
+          </Button>
           {lead && (
             <>
-              <Badge variant="outline">{SOURCE_LABEL[lead.source] ?? lead.source}</Badge>
-              <span className="text-xs text-muted-foreground">Published {timeAgo(lead.published_at)}</span>
+              <Badge variant="outline" className="hidden md:inline-flex">{SOURCE_LABEL[lead.source] ?? lead.source}</Badge>
+              <span className="hidden text-xs text-muted-foreground md:inline">Published {timeAgo(lead.published_at)}</span>
             </>
           )}
           <div className="ml-auto flex items-center gap-1">
             {lead && (
               <Button variant="ghost" size="sm" asChild>
                 <a href={lead.url} target="_blank" rel="noreferrer noopener">
-                  Open source <ArrowUpRight />
+                  <span className="hidden sm:inline">Open source</span><span className="sm:hidden">Source</span> <ArrowUpRight />
                 </a>
               </Button>
             )}
-            <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close">
+            <Button variant="ghost" size="icon-sm" className="hidden md:inline-flex" onClick={onClose} aria-label="Close">
               <X />
             </Button>
           </div>
-        </div>
+        </div></div>
 
-        <div className="scroll-thin flex-1 overflow-y-auto">
+        <div className="scroll-thin flex-1 overflow-y-auto overscroll-contain pb-safe">
           {error && <div className="p-8 text-[13px] text-destructive">{error.message}</div>}
           {!data && !error && (
             <div className="space-y-4 p-8">
@@ -134,9 +138,12 @@ export function LeadSheet({ leadId, onClose }: { leadId: string; onClose: () => 
             </div>
           )}
           {lead && x && s && (
-            <article className="mx-auto max-w-[640px] px-6 pb-16 pt-8 sm:px-10 animate-in-soft">
-              <div className="mb-6 flex items-start gap-4">
-                <DialogTitle className="flex-1 text-[26px] font-semibold leading-tight tracking-tight">{lead.title}</DialogTitle>
+            <article className="mx-auto max-w-[640px] px-5 pb-20 pt-6 sm:px-10 md:pt-10 animate-in-soft">
+              <div className="eyebrow mb-3 flex items-center gap-2">
+                {SOURCE_LABEL[lead.source] ?? lead.source} <span className="text-border">/</span> {timeAgo(lead.published_at)}
+              </div>
+              <div className="mb-7 flex items-start gap-4">
+                <DialogTitle className="flex-1 font-display text-[32px] leading-[1.05] md:text-[38px]">{lead.title}</DialogTitle>
                 <ScoreRing score={lead.score} size={48} />
               </div>
               <DialogDescription className="sr-only">Lead details, evidence and review actions</DialogDescription>
@@ -213,10 +220,10 @@ export function LeadSheet({ leadId, onClose }: { leadId: string; onClose: () => 
               </div>
 
               {/* Summary + suggested action */}
-              {x.summary && <p className="mb-6 text-[15px] leading-relaxed">{x.summary}</p>}
+              {x.summary && <p className="mb-6 font-display text-[21px] italic leading-snug text-foreground/85">{x.summary}</p>}
               {x.suggestedAction && (
-                <div className="mb-8 flex gap-3 rounded-lg border bg-surface p-4">
-                  <Lightbulb className="mt-0.5 size-4 shrink-0 text-warning" />
+                <div className="mb-9 flex gap-3 rounded-lg border border-signal/25 bg-signal/[0.05] p-4">
+                  <Lightbulb className="mt-0.5 size-4 shrink-0 text-signal" />
                   <div className="text-[13px]">
                     <div className="mb-0.5 font-medium">Suggested action</div>
                     <div className="text-muted-foreground">{x.suggestedAction}</div>
@@ -246,10 +253,10 @@ export function LeadSheet({ leadId, onClose }: { leadId: string; onClose: () => 
                 <Heading>Score breakdown · filters v{lead.filters_version}</Heading>
                 <div className="grid gap-3">
                   {s.components.map((c) => (
-                    <div key={c.key} className="grid grid-cols-[150px_1fr_52px] items-center gap-3 text-[13px]">
+                    <div key={c.key} className="grid grid-cols-[120px_1fr_48px] items-center gap-3 text-[13px] md:grid-cols-[150px_1fr_52px]">
                       <span className="text-muted-foreground">{c.label}</span>
                       <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                        <div className="h-full rounded-full bg-foreground/80 transition-all" style={{ width: `${c.weight ? (c.points / c.weight) * 100 : 0}%` }} />
+                        <div className="h-full rounded-full bg-foreground/75 transition-all" style={{ width: `${c.weight ? (c.points / c.weight) * 100 : 0}%` }} />
                       </div>
                       <span className="text-right font-mono text-xs tabular-nums">
                         {c.points}/{c.weight}
@@ -264,9 +271,9 @@ export function LeadSheet({ leadId, onClose }: { leadId: string; onClose: () => 
                 <Heading>Evidence</Heading>
                 <div className="grid gap-2">
                   {FIELD_KEYS.filter((k) => x.fields[k].evidence).map((k) => (
-                    <figure key={k} className="rounded-md border-l-2 border-foreground/20 bg-surface py-2 pl-3 pr-2 text-[13px]">
-                      <figcaption className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{FIELD_LABELS[k]}</figcaption>
-                      <blockquote className="leading-relaxed">“{x.fields[k].evidence}”</blockquote>
+                    <figure key={k} className="border-l-2 border-signal/50 py-1 pl-4 text-[13px]">
+                      <figcaption className="eyebrow mb-1">{FIELD_LABELS[k]}</figcaption>
+                      <blockquote className="font-display text-[17px] italic leading-snug">“{x.fields[k].evidence}”</blockquote>
                     </figure>
                   ))}
                   {!FIELD_KEYS.some((k) => x.fields[k].evidence) && <p className="text-[13px] text-muted-foreground">No quotable evidence extracted.</p>}

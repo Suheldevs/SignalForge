@@ -18,10 +18,10 @@ export function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & { hideClose?: boolean }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] animate-in-soft" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[#1a1814]/35 backdrop-blur-[1px] animate-in-soft" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border bg-popover p-6 text-popover-foreground shadow-2xl animate-in-soft",
+          "fixed z-50 grid gap-4 border bg-popover p-6 text-popover-foreground shadow-lift inset-x-0 bottom-0 max-h-[92svh] overflow-y-auto rounded-t-2xl pb-[calc(1.5rem+env(safe-area-inset-bottom))] animate-up md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:w-[calc(100%-2rem)] md:max-w-lg md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl md:pb-6 md:animate-in-soft",
           className,
         )}
         {...props}
@@ -48,10 +48,10 @@ export function DialogDescription({ className, ...props }: React.ComponentProps<
 export function SheetContent({ className, children, ...props }: React.ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/25 animate-in-soft" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-[#1a1814]/25 animate-in-soft" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed inset-y-0 right-0 z-50 flex h-full w-full flex-col border-l bg-background shadow-2xl outline-none sm:max-w-2xl animate-sheet",
+          "fixed inset-0 z-50 flex h-full w-full flex-col bg-background shadow-lift outline-none md:inset-y-0 md:left-auto md:right-0 md:max-w-[720px] md:border-l animate-sheet",
           className,
         )}
         {...props}
@@ -70,7 +70,7 @@ export function DropdownMenuContent({ className, sideOffset = 6, ...props }: Rea
     <DropdownPrimitive.Portal>
       <DropdownPrimitive.Content
         sideOffset={sideOffset}
-        className={cn("z-50 min-w-44 overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg animate-in-soft", className)}
+        className={cn("z-50 min-w-44 overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow-lift animate-in-soft", className)}
         {...props}
       />
     </DropdownPrimitive.Portal>
@@ -80,7 +80,7 @@ export function DropdownMenuItem({ className, inset, ...props }: React.Component
   return (
     <DropdownPrimitive.Item
       className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[13px] outline-none select-none data-[highlighted]:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:size-4 [&_svg]:text-muted-foreground",
+        "relative flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[13px] outline-none select-none max-md:py-2.5 data-[highlighted]:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:size-4 [&_svg]:text-muted-foreground",
         inset && "pl-8",
         className,
       )}
@@ -107,7 +107,7 @@ export function DropdownMenuSeparator() {
 export function CommandDialog({ open, onOpenChange, children }: { open: boolean; onOpenChange: (o: boolean) => void; children: React.ReactNode }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent hideClose className="top-[20%] translate-y-0 overflow-hidden p-0 max-w-xl">
+      <DialogContent hideClose className="overflow-hidden p-0 md:top-[18%] md:max-w-xl md:translate-y-0">
         <DialogTitle className="sr-only">Command menu</DialogTitle>
         <CommandPrimitive className="flex h-full w-full flex-col overflow-hidden [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground">
           {children}

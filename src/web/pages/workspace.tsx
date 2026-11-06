@@ -38,7 +38,7 @@ import { CONFIG_META, ConfigEditor } from "@/components/config-editor";
 import { EditDialog } from "./onboarding";
 
 function Page({ children, narrow }: { children: React.ReactNode; narrow?: boolean }) {
-  return <div className={`mx-auto ${narrow ? "max-w-3xl" : "max-w-6xl"} px-6 py-8 animate-in-soft`}>{children}</div>;
+  return <div className={`mx-auto ${narrow ? "max-w-3xl" : "max-w-6xl"} px-4 py-6 md:px-8 md:py-10 animate-in-soft`}>{children}</div>;
 }
 
 /* ── Configuration ───────────────────────────────────────────────────────── */
@@ -84,7 +84,7 @@ export function ConfigPage() {
                 <Card>
                   <CardHeader className="flex-row items-start justify-between border-b pb-5">
                     <div>
-                      <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{CONFIG_META[k].eyebrow}</div>
+                      <div className="eyebrow">{CONFIG_META[k].eyebrow}</div>
                       <CardTitle className="mt-1">
                         Active version {row.version}
                         {row.origin === "generated" && (

@@ -6,34 +6,38 @@
     <title>SignalForge Capture</title>
     <style>
       :root {
-        --bg: #ffffff;
-        --fg: #0a0a0a;
-        --muted: #737373;
-        --border: #e5e5e5;
-        --surface: #fafafa;
-        --accent: #f4f4f5;
-        --primary: #171717;
-        --primary-fg: #fafafa;
-        --success: #16a34a;
-        --warning: #ca8a04;
-        --danger: #dc2626;
-        --info: #2563eb;
+        --bg: #f7f5f0;
+        --fg: #1a1814;
+        --muted: #6b655c;
+        --border: #e3ddd1;
+        --surface: #f1eee7;
+        --accent: #ece7dd;
+        --card: #fffefb;
+        --primary: #1a1814;
+        --primary-fg: #f7f5f0;
+        --signal: #e8590c;
+        --success: #3f7d3a;
+        --warning: #b7791f;
+        --danger: #b42318;
+        --info: #2f5d8a;
         --radius: 10px;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0a0a0a;
-          --fg: #fafafa;
-          --muted: #a3a3a3;
-          --border: #262626;
-          --surface: #141414;
-          --accent: #1f1f1f;
-          --primary: #fafafa;
-          --primary-fg: #0a0a0a;
-          --success: #4ade80;
-          --warning: #facc15;
-          --danger: #f87171;
-          --info: #60a5fa;
+          --bg: #151311;
+          --fg: #ede8df;
+          --muted: #9a9286;
+          --border: #2e2a25;
+          --surface: #181614;
+          --accent: #2a2622;
+          --card: #1c1a17;
+          --primary: #ede8df;
+          --primary-fg: #151311;
+          --signal: #f07a3a;
+          --success: #8bbf7c;
+          --warning: #e0b05a;
+          --danger: #f0806f;
+          --info: #8fb3d9;
         }
       }
       * { box-sizing: border-box; }
@@ -44,7 +48,7 @@
         max-height: 590px;
         background: var(--bg);
         color: var(--fg);
-        font: 13px/1.45 "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        font: 13px/1.45 "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
         -webkit-font-smoothing: antialiased;
         display: flex;
         flex-direction: column;
@@ -59,11 +63,11 @@
       header .logo { width: 24px; height: 24px; border-radius: 6px; background: var(--fg); display: grid; place-items: center; flex: none; }
       header .logo svg { width: 16px; height: 16px; }
       header .ws { flex: 1; min-width: 0; }
-      header .ws b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      header .ws b { display: block; font: 400 18px/1.1 "Instrument Serif", Georgia, serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       header .ws span { color: var(--muted); font-size: 11px; }
       main { flex: 1; overflow-y: auto; padding: 14px; scrollbar-width: thin; }
       footer { border-top: 1px solid var(--border); padding: 10px 14px; display: flex; gap: 8px; background: var(--surface); }
-      h2 { font-size: 15px; margin: 0 0 4px; letter-spacing: -0.01em; }
+      h2 { font: 400 22px/1.1 "Instrument Serif", Georgia, "Times New Roman", serif; margin: 0 0 6px; letter-spacing: -0.01em; }
       p { margin: 0; }
       .muted { color: var(--muted); }
       .small { font-size: 11px; }
@@ -72,7 +76,7 @@
         width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px;
         background: transparent; color: var(--fg); font: inherit; outline: none;
       }
-      input:focus { border-color: var(--muted); box-shadow: 0 0 0 3px color-mix(in srgb, var(--muted) 20%, transparent); }
+      input:focus { border-color: color-mix(in srgb, var(--signal) 60%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 15%, transparent); }
       button {
         display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 14px;
         border-radius: 8px; border: 1px solid transparent; font: inherit; font-weight: 500; cursor: pointer;
@@ -99,7 +103,7 @@
       .detect { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); margin-bottom: 12px; }
       .detect .site { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-weight: 700; font-size: 12px; color: #fff; flex: none; }
       .list { display: flex; flex-direction: column; gap: 6px; }
-      .item { display: flex; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); align-items: flex-start; }
+      .item { display: flex; gap: 10px; padding: 11px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); align-items: flex-start; box-shadow: 0 1px 0 rgb(26 24 20 / 0.03); }
       .item:hover { border-color: color-mix(in srgb, var(--fg) 20%, var(--border)); }
       .item input[type="checkbox"] { margin-top: 2px; accent-color: var(--primary); }
       .item .t { font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -122,7 +126,7 @@
   <body>
     <header>
       <div class="logo">
-        <svg viewBox="0 0 32 32"><path d="M7 21l6-10 5 7 7-12" stroke="var(--bg)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <svg viewBox="0 0 32 32"><path d="M7.7 19.8l5.1-7 4.5 5.8 5.1-7.7" stroke="var(--bg)" stroke-width="2.9" fill="none" stroke-linecap="round" stroke-linejoin="round" /><circle cx="22.4" cy="10.9" r="2.7" fill="var(--signal)" /></svg>
       </div>
       <div class="ws">
         <b id="ws-name">SignalForge Capture</b>

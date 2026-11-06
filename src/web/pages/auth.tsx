@@ -6,34 +6,54 @@ import { Link, navigate } from "@/lib/router";
 import { useMe } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
-import { Logo } from "@/components/logo";
+import { Wordmark } from "@/components/logo";
 import { Skeleton } from "@/components/ui/misc";
 
 function AuthFrame({ title, subtitle, children, footer }: { title: string; subtitle: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-svh items-center justify-center overflow-hidden px-4 py-12">
-      {/* Soft grid backdrop, Vercel-style */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.5] dark:opacity-[0.25]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-          maskImage: "radial-gradient(ellipse at center, black 20%, transparent 70%)",
-        }}
-      />
-      <div className="relative w-full max-w-sm animate-in-soft">
-        <div className="mb-8 flex flex-col items-center gap-4 text-center">
-          <Logo className="size-10" />
-          <div className="space-y-1.5">
-            <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-            <p className="text-[13px] text-muted-foreground">{subtitle}</p>
-          </div>
+    <div className="grid min-h-svh lg:grid-cols-[1.05fr_1fr]">
+      {/* Editorial panel */}
+      <aside className="paper-grain relative hidden flex-col justify-between overflow-hidden border-r bg-sidebar p-12 lg:flex">
+        <Wordmark />
+        <div className="max-w-md">
+          <p className="eyebrow mb-5">For software agencies</p>
+          <h2 className="font-display text-[56px] leading-[0.98]">
+            Find the work <span className="italic text-signal">worth</span> winning.
+          </h2>
+          <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
+            SignalForge reads project boards and tenders, researches every post against what you sell, and shows you why each one is worth a
+            reply — with the evidence quoted.
+          </p>
         </div>
-        <div className="rounded-xl border bg-card p-6 shadow-sm">{children}</div>
-        {footer && <div className="mt-6 text-center text-[13px] text-muted-foreground">{footer}</div>}
-      </div>
+        <figure className="max-w-md rounded-xl border bg-card p-5 shadow-card">
+          <div className="eyebrow mb-3 flex items-center justify-between">
+            <span>Freelancer · 2 hours ago</span>
+            <span className="tabular font-mono text-[13px] tracking-normal text-signal">82</span>
+          </div>
+          <div className="text-[15px] font-medium">Build a B2B marketplace</div>
+          <blockquote className="mt-3 border-l-2 border-signal/50 pl-3 font-display text-[17px] italic leading-snug text-foreground/80">
+            “Looking for a team to build a marketplace with buyer and seller dashboards…”
+          </blockquote>
+          <div className="mt-4 flex gap-1.5 text-[11px]">
+            <span className="rounded border border-success/25 bg-success/8 px-1.5 py-0.5 font-medium text-success">Active demand</span>
+            <span className="rounded border px-1.5 py-0.5 font-mono">$5–8k</span>
+            <span className="rounded border px-1.5 py-0.5">React</span>
+          </div>
+        </figure>
+      </aside>
+
+      {/* Form */}
+      <main className="pt-safe pb-safe flex flex-col px-5 py-8 sm:px-10">
+        <div className="lg:hidden">
+          <Wordmark />
+        </div>
+        <div className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center py-10 animate-in-soft">
+          <h1 className="font-display text-[40px] leading-[1.02]">{title}</h1>
+          <p className="mb-8 mt-3 text-[14px] leading-relaxed text-muted-foreground">{subtitle}</p>
+          {children}
+          {footer && <div className="mt-8 border-t pt-6 text-[13px] text-muted-foreground">{footer}</div>}
+        </div>
+      </main>
     </div>
   );
 }
@@ -127,8 +147,8 @@ export function LoginPage() {
   };
   return (
     <AuthFrame
-      title="Sign in to SignalForge"
-      subtitle="Lead intelligence for software agencies"
+      title="Welcome back"
+      subtitle="Sign in to see what's new on your board."
       footer={
         boot.data?.needsBootstrap ? (
           <Link to="/setup" className="font-medium text-foreground underline-offset-4 hover:underline">

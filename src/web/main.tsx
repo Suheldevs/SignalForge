@@ -4,7 +4,8 @@ import { Toaster } from "sonner";
 import "./styles.css";
 import { match, navigate, usePath } from "@/lib/router";
 import { useMe, useTheme, WorkspaceContext } from "@/lib/session";
-import { TooltipProvider, Skeleton } from "@/components/ui/misc";
+import { TooltipProvider } from "@/components/ui/misc";
+import { Logo } from "@/components/logo";
 import { AppShell } from "@/components/app-shell";
 import { LoginPage, SignupPage } from "@/pages/auth";
 import { OnboardingPage } from "@/pages/onboarding";
@@ -15,7 +16,7 @@ import { ActivityPage, ConfigPage, MembersPage, SettingsPage } from "@/pages/wor
 function Splash() {
   return (
     <div className="flex min-h-svh items-center justify-center">
-      <Skeleton className="size-10 rounded-xl" />
+      <Logo className="size-10 animate-pulse" />
     </div>
   );
 }
@@ -77,6 +78,8 @@ function App() {
   if (wsMatch) return <WorkspaceRoutes key={wsMatch[1]} tenantId={wsMatch[1]!} rest={wsMatch[2]!.replace(/\/$/, "")} />;
 
   const first = data.workspaces[0];
+  // Home-screen shortcuts (manifest) land on /?go=leads|overview.
+  const go = new URLSearchParams(location.search).get("go");
   if (!first) {
     return (
       <div className="flex min-h-svh items-center justify-center px-6 text-center text-[13px] text-muted-foreground">
@@ -84,18 +87,40 @@ function App() {
       </div>
     );
   }
-  return <Redirect to={`/w/${first.id}/${first.onboarding_state === "active" ? "leads" : "onboarding"}`} />;
+  const dest = first.onboarding_state !== "active" ? "onboarding" : go === "overview" ? "overview" : "leads";
+  return <Redirect to={`/w/${first.id}/${dest}`} />;
 }
 
 function Root() {
   const { theme } = useTheme();
   const dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  const isPhone = useMedia("(max-width: 767px)");
   return (
     <TooltipProvider>
       <App />
-      <Toaster position="bottom-right" theme={dark ? "dark" : "light"} toastOptions={{ className: "!font-sans !text-[13px] !rounded-lg" }} />
+      <Toaster
+        position={isPhone ? "top-center" : "bottom-right"}
+        theme={dark ? "dark" : "light"}
+        offset={isPhone ? "calc(env(safe-area-inset-top) + 12px)" : undefined}
+        toastOptions={{ className: "!font-sans !text-[13px] !rounded-lg !border-border !bg-popover !text-foreground !shadow-lift" }}
+      />
     </TooltipProvider>
   );
+}
+
+function useMedia(q: string) {
+  return React.useSyncExternalStore(
+    (cb) => {
+      const m = matchMedia(q);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => matchMedia(q).matches,
+  );
+}
+
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => void navigator.serviceWorker.register("/sw.js").catch(() => {}));
 }
 
 createRoot(document.getElementById("root")!).render(

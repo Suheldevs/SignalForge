@@ -2,68 +2,81 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* shadcn/ui "neutral" tokens, tuned toward Vercel's monochrome palette. */
+/*
+ * SignalForge — "editorial warm".
+ * Paper and ink, hairline rules, one signal-orange accent used only where it
+ * carries meaning (priority, the active place you are, focus). Status colours
+ * are muted inks, not neon.
+ */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.52 0 0);
-  --accent: oklch(0.96 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --surface: oklch(0.985 0 0);
-  /* Signal colours (badges, score bars) */
-  --success: oklch(0.6 0.15 155);
-  --warning: oklch(0.72 0.15 75);
-  --info: oklch(0.6 0.17 255);
-  --violet: oklch(0.58 0.2 290);
+  --radius: 0.5rem;
+  --paper: #f7f5f0;
+  --background: var(--paper);
+  --foreground: #1a1814;
+  --card: #fffefb;
+  --card-foreground: #1a1814;
+  --popover: #fffefb;
+  --popover-foreground: #1a1814;
+  --primary: #1a1814;
+  --primary-foreground: #f7f5f0;
+  --secondary: #efebe3;
+  --secondary-foreground: #2a2620;
+  --muted: #eeeae2;
+  --muted-foreground: #6b655c;
+  --accent: #ece7dd;
+  --accent-foreground: #1a1814;
+  --destructive: #b42318;
+  --border: #e3ddd1;
+  --input: #dcd5c7;
+  --ring: #e8590c;
+  --sidebar: #f1eee7;
+  --surface: #f3f0e9;
+  --signal: #e8590c;
+  --success: #3f7d3a;
+  --warning: #b7791f;
+  --info: #2f5d8a;
+  --violet: #7a4e8c;
+  --shadow-card: 0 1px 0 rgb(26 24 20 / 0.03), 0 1px 3px rgb(26 24 20 / 0.06);
+  --shadow-lift: 0 1px 0 rgb(26 24 20 / 0.04), 0 12px 32px -8px rgb(26 24 20 / 0.22);
 }
 
 .dark {
-  --background: oklch(0.13 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.17 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.18 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.17 0 0);
-  --secondary: oklch(0.24 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.22 0 0);
-  --muted-foreground: oklch(0.68 0 0);
-  --accent: oklch(0.24 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.65 0.2 25);
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 13%);
-  --ring: oklch(0.55 0 0);
-  --sidebar: oklch(0.15 0 0);
-  --surface: oklch(0.16 0 0);
-  --success: oklch(0.72 0.15 155);
-  --warning: oklch(0.8 0.14 80);
-  --info: oklch(0.7 0.14 250);
-  --violet: oklch(0.72 0.15 290);
+  --paper: #151311;
+  --background: var(--paper);
+  --foreground: #ede8df;
+  --card: #1c1a17;
+  --card-foreground: #ede8df;
+  --popover: #201d1a;
+  --popover-foreground: #ede8df;
+  --primary: #ede8df;
+  --primary-foreground: #151311;
+  --secondary: #26231f;
+  --secondary-foreground: #ede8df;
+  --muted: #24211d;
+  --muted-foreground: #9a9286;
+  --accent: #2a2622;
+  --accent-foreground: #ede8df;
+  --destructive: #f0806f;
+  --border: #2e2a25;
+  --input: #3a352f;
+  --ring: #f07a3a;
+  --sidebar: #181614;
+  --surface: #1a1815;
+  --signal: #f07a3a;
+  --success: #8bbf7c;
+  --warning: #e0b05a;
+  --info: #8fb3d9;
+  --violet: #c39bd3;
+  --shadow-card: 0 1px 0 rgb(0 0 0 / 0.25);
+  --shadow-lift: 0 16px 40px -10px rgb(0 0 0 / 0.6);
 }
 
 @theme inline {
-  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius-sm: calc(var(--radius) - 3px);
+  --radius-md: calc(var(--radius) - 1px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --color-background: var(--background);
@@ -86,49 +99,103 @@
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
   --color-surface: var(--surface);
+  --color-signal: var(--signal);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
   --color-violet: var(--violet);
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/60;
   }
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
   }
   body {
     @apply bg-background text-foreground font-sans text-sm;
-    font-feature-settings: "ss01", "cv11";
+    font-feature-settings: "kern", "liga", "calt";
+    overscroll-behavior-y: none;
   }
   ::selection {
-    @apply bg-foreground/15;
+    background: color-mix(in oklab, var(--signal) 22%, transparent);
+  }
+  /* iOS zooms inputs under 16px; keep them 16px on touch screens. */
+  @media (pointer: coarse) {
+    input, textarea, select { font-size: 16px !important; }
   }
 }
 
-/* Thin, quiet scrollbars (board columns, sheets). */
+@utility font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+/* Small-caps section labels used throughout (editorial running heads). */
+@utility eyebrow {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
 .scroll-thin {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklch, var(--foreground) 15%, transparent) transparent;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 18%, transparent) transparent;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Safe areas for notched phones and the installed (standalone) app. */
+.pt-safe { padding-top: env(safe-area-inset-top); }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.pb-tabbar { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+@media (min-width: 768px) {
+  .pb-tabbar { padding-bottom: 0; }
+}
+
+/* Paper grain — barely there; makes large empty areas feel like a surface, not a void. */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @keyframes sf-in {
-  from { opacity: 0; transform: translateY(4px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
-.animate-in-soft {
-  animation: sf-in 0.18s ease-out both;
-}
+.animate-in-soft { animation: sf-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
 @keyframes sf-sheet {
-  from { transform: translateX(16px); opacity: 0; }
+  from { transform: translateX(24px); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
-.animate-sheet {
-  animation: sf-sheet 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+@keyframes sf-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
 }
+.animate-sheet { animation: sf-sheet 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (max-width: 767px) {
+  .animate-sheet { animation: sf-up 0.32s cubic-bezier(0.16, 1, 0.3, 1) both; }
+}
+.animate-up { animation: sf-up 0.32s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-in-soft, .animate-sheet { animation: none; }
+  .animate-in-soft, .animate-sheet, .animate-up { animation: none; }
 }

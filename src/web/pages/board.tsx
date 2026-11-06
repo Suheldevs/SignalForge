@@ -3,7 +3,8 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   closestCorners,
   useDroppable,
   useSensor,
@@ -32,7 +33,7 @@ import { LeadSheet } from "./lead-sheet";
 type Col = Exclude<LeadStatus, "dismissed">;
 const COLUMNS: { id: Col; label: string; dot: string; hint: string }[] = [
   { id: "new", label: "New", dot: "bg-info", hint: "Fresh from research" },
-  { id: "reviewing", label: "Reviewing", dot: "bg-warning", hint: "Someone is checking it" },
+  { id: "reviewing", label: "Reviewing", dot: "bg-warning", hint: "Being checked" },
   { id: "qualified", label: "Qualified", dot: "bg-success", hint: "Worth pursuing" },
 ];
 
@@ -55,12 +56,12 @@ function positionAt(list: BoardLead[], index: number): number {
 }
 
 export function scoreTone(score: number) {
-  return score >= 75 ? "text-success" : score >= 55 ? "text-warning" : "text-muted-foreground";
+  return score >= 75 ? "text-signal" : score >= 55 ? "text-foreground/70" : "text-muted-foreground/60";
 }
 
 export function DemandBadge({ type }: { type: string }) {
   const v = type === "active" ? "success" : type === "emerging" ? "warning" : "outline";
-  return <Badge variant={v}>{type === "target_account" ? "target" : type}</Badge>;
+  return <Badge variant={v}>{type === "target_account" ? "Target account" : type === "active" ? "Active demand" : type === "emerging" ? "Emerging" : type}</Badge>;
 }
 
 export function ScoreRing({ score, size = 30 }: { score: number; size?: number }) {
@@ -82,7 +83,7 @@ export function ScoreRing({ score, size = 30 }: { score: number; size?: number }
           strokeDashoffset={c * (1 - score / 100)}
         />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center font-mono text-[10px] font-semibold text-foreground">{score}</span>
+      <span className="tabular absolute inset-0 flex items-center justify-center font-mono text-[10px] font-semibold text-foreground">{score}</span>
     </div>
   );
 }
@@ -93,8 +94,9 @@ function LeadCard({ lead, overlay, onOpen }: { lead: BoardLead; overlay?: boolea
     <div
       onClick={onOpen}
       className={cn(
-        "group/card cursor-grab select-none rounded-lg border bg-card p-3 text-left shadow-xs transition-[box-shadow,border-color] hover:border-foreground/20 hover:shadow-sm active:cursor-grabbing",
-        overlay && "rotate-[1.5deg] cursor-grabbing border-foreground/25 shadow-xl ring-1 ring-foreground/5",
+        "group/card relative cursor-grab touch-manipulation select-none rounded-lg border bg-card p-3.5 text-left shadow-card transition-[box-shadow,border-color,transform] hover:border-input hover:shadow-[0_1px_0_rgb(26_24_20/0.04),0_6px_16px_-6px_rgb(26_24_20/0.18)] active:cursor-grabbing",
+        lead.priority === "high" && "before:absolute before:inset-y-3 before:left-0 before:w-[2px] before:rounded-r before:bg-signal",
+        overlay && "rotate-[1.2deg] scale-[1.02] cursor-grabbing border-input shadow-lift",
       )}
     >
       <div className="flex items-start gap-3">
@@ -102,21 +104,21 @@ function LeadCard({ lead, overlay, onOpen }: { lead: BoardLead; overlay?: boolea
           <div className="mb-1.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
             {lead.priority === "high" && (
               <Tip content="High priority">
-                <Flame className="size-3 text-warning" />
+                <Flame className="size-3 text-signal" />
               </Tip>
             )}
             <span>{SOURCE_LABEL[lead.source] ?? lead.source}</span>
             <span>·</span>
             <span>{timeAgo(lead.published_at ?? lead.created_at)}</span>
           </div>
-          <h4 className="line-clamp-2 text-[13px] font-medium leading-snug">{lead.title}</h4>
+          <h4 className="line-clamp-2 text-[14px] font-medium leading-snug tracking-[-0.005em]">{lead.title}</h4>
         </div>
         <ScoreRing score={lead.score} />
       </div>
       {lead.summary && <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{lead.summary}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <DemandBadge type={lead.demand_type} />
-        {lead.budget && <Badge variant="outline" className="font-mono">{lead.budget}</Badge>}
+        {lead.budget && <Badge variant="outline" className="font-mono text-foreground/80">{lead.budget}</Badge>}
         {techs.map((t) => (
           <Badge key={t} variant="secondary">
             {t}
@@ -158,18 +160,18 @@ function SortableLead({ lead, onOpen }: { lead: BoardLead; onOpen: () => void })
 function Column({ col, leads, onOpen }: { col: (typeof COLUMNS)[number]; leads: BoardLead[]; onOpen: (id: string) => void }) {
   const { setNodeRef, isOver } = useDroppable({ id: `col:${col.id}`, data: { status: col.id } });
   return (
-    <div className="flex w-[300px] shrink-0 flex-col md:w-auto md:min-w-0 md:flex-1">
-      <div className="mb-2 flex items-center gap-2 px-1">
-        <span className={cn("size-2 rounded-full", col.dot)} />
-        <span className="text-[13px] font-medium">{col.label}</span>
-        <span className="font-mono text-xs text-muted-foreground">{leads.length}</span>
+    <div data-col={col.id} className="flex w-[calc(100vw-2rem)] shrink-0 snap-center flex-col md:w-auto md:min-w-0 md:flex-1">
+      <div className="mb-2.5 hidden items-baseline gap-2 px-1 md:flex">
+        <span className={cn("size-1.5 translate-y-[-2px] rounded-full", col.dot)} />
+        <span className="font-display text-[20px] leading-none">{col.label}</span>
+        <span className="tabular font-mono text-xs text-muted-foreground">{leads.length}</span>
         <span className="ml-auto hidden text-[11px] text-muted-foreground lg:inline">{col.hint}</span>
       </div>
       <div
         ref={setNodeRef}
         className={cn(
-          "scroll-thin flex min-h-40 flex-1 flex-col gap-2 overflow-y-auto rounded-xl border border-transparent bg-muted/50 p-2 transition-colors dark:bg-muted/30",
-          isOver && "border-dashed border-foreground/20 bg-accent",
+          "scroll-thin flex min-h-48 flex-1 flex-col gap-2 rounded-xl border border-transparent bg-surface p-2 transition-colors md:overflow-y-auto",
+          isOver && "border-dashed border-signal/40 bg-signal/[0.04]",
         )}
       >
         <SortableContext items={leads.map((l) => l.id)} strategy={verticalListSortingStrategy}>
@@ -177,7 +179,7 @@ function Column({ col, leads, onOpen }: { col: (typeof COLUMNS)[number]; leads: 
             <SortableLead key={l.id} lead={l} onOpen={() => onOpen(l.id)} />
           ))}
         </SortableContext>
-        {leads.length === 0 && <div className="flex flex-1 items-center justify-center py-8 text-xs text-muted-foreground">Drop leads here</div>}
+        {leads.length === 0 && <div className="flex flex-1 items-center justify-center py-10 text-center font-display text-lg italic text-muted-foreground/70">Nothing here yet</div>}
       </div>
     </div>
   );
@@ -189,7 +191,7 @@ function DismissZone({ active }: { active: boolean }) {
     <div
       ref={setNodeRef}
       className={cn(
-        "pointer-events-none fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full border bg-popover px-5 py-2.5 text-[13px] font-medium shadow-lg transition-all",
+        "pointer-events-none fixed bottom-[calc(84px+env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full border bg-popover px-5 py-3 text-[13px] font-medium shadow-lift transition-all md:bottom-6",
         active ? "pointer-events-auto translate-y-0 opacity-100" : "translate-y-4 opacity-0",
         isOver && "border-destructive bg-destructive text-white",
       )}
@@ -226,7 +228,9 @@ export function BoardPage({ leadId }: { leadId?: string }) {
   }, [data, dragging]);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    // Long-press to pick up on touch, so swiping and scrolling still work.
+    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
@@ -304,18 +308,38 @@ export function BoardPage({ leadId }: { leadId?: string }) {
   const total = Object.values(cols).reduce((a, c) => a + c.length, 0);
   const open = (id: string) => navigate(`/w/${ws.id}/leads/${id}`);
 
+  // Phones: one column per screen, swipe between them; the segmented control follows.
+  const scroller = React.useRef<HTMLDivElement>(null);
+  const [mobileCol, setMobileCol] = React.useState<Col>("new");
+  const jumpTo = (c: Col) => {
+    setMobileCol(c);
+    scroller.current?.querySelector<HTMLElement>(`[data-col="${c}"]`)?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  };
+  const onScroll = () => {
+    const el = scroller.current;
+    if (!el || el.clientWidth >= 768) return;
+    const i = Math.round(el.scrollLeft / (el.scrollWidth / COLUMNS.length));
+    const c = COLUMNS[Math.max(0, Math.min(COLUMNS.length - 1, i))]!.id;
+    if (c !== mobileCol) setMobileCol(c);
+  };
+  const filters = (source ? 1 : 0) + (minScore ? 1 : 0);
+
   return (
-    <div className="flex h-svh flex-col">
-      <div className="border-b px-6 pb-4 pt-6">
+    <div className="flex min-h-[calc(100svh-56px)] flex-col md:h-svh md:min-h-0">
+      <div className="px-4 pt-5 md:px-8 md:pt-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Lead board</h1>
-            <p className="text-[13px] text-muted-foreground">Qualified software opportunities across your sources · {total} open</p>
+          <div className="min-w-0">
+            <h1 className="font-display text-[34px] md:text-[40px]">
+              Lead <span className="italic">board</span>
+            </h1>
+            <p className="mt-1 text-[13px] text-muted-foreground">
+              <span className="tabular font-mono text-foreground">{total}</span> open opportunities across your sources
+            </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2 md:flex">
             <Button variant="outline" size="sm" asChild>
               <a href={`/api/t/${ws.id}/leads/export.csv`} download>
-                <Download /> Export
+                <Download /> Export CSV
               </a>
             </Button>
             {canAdmin(ws) && (
@@ -325,45 +349,70 @@ export function BoardPage({ leadId }: { leadId?: string }) {
             )}
           </div>
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <div className="relative w-full max-w-xs">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search leads…" className="h-8 pl-8 text-[13px]" />
+        <div className="mt-5 flex items-center gap-2 border-b pb-4">
+          <div className="relative min-w-0 flex-1 md:max-w-xs md:flex-none">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search leads" className="h-9 pl-8 text-[13px]" />
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className={cn((source || minScore) && "border-foreground/30")}>
-                <Filter /> Filter
-                {(source || minScore > 0) && <Badge variant="default" className="ml-0.5 px-1">{(source ? 1 : 0) + (minScore ? 1 : 0)}</Badge>}
+              <Button variant="outline" size="sm" className={cn("max-md:size-11 max-md:px-0", filters && "border-signal/40 text-signal")} aria-label="Filter">
+                <Filter />
+                <span className="hidden md:inline">Filter</span>
+                {filters > 0 && <span className="tabular font-mono text-[11px]">{filters}</span>}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-52">
-              <DropdownMenuLabel>Source</DropdownMenuLabel>
-              {[null, "freelancer", "hackernews"].map((s) => (
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel className="eyebrow">Source</DropdownMenuLabel>
+              {[null, "freelancer", "hackernews", "upwork", "linkedin", "reddit", "x", "web"].map((s) => (
                 <DropdownMenuCheckItem key={s ?? "all"} checked={source === s} onSelect={() => setSource(s)}>
                   {s ? SOURCE_LABEL[s] : "All sources"}
                 </DropdownMenuCheckItem>
               ))}
               <DropdownMenuSeparator />
-              <DropdownMenuLabel>Minimum score</DropdownMenuLabel>
+              <DropdownMenuLabel className="eyebrow">Minimum score</DropdownMenuLabel>
               {[0, 55, 70, 85].map((n) => (
                 <DropdownMenuCheckItem key={n} checked={minScore === n} onSelect={() => setMinScore(n)}>
-                  {n ? `${n}+` : "Any score"}
+                  {n ? `${n} and above` : "Any score"}
                 </DropdownMenuCheckItem>
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+          {canAdmin(ws) && (
+            <Button size="icon" className="size-11 md:hidden" onClick={() => void runNow(ws.id)} aria-label="Run now">
+              <Play />
+            </Button>
+          )}
+        </div>
+
+        {/* Phone column switcher */}
+        <div className="mt-3 grid grid-cols-3 rounded-lg bg-muted p-1 md:hidden" role="tablist">
+          {COLUMNS.map((c) => (
+            <button
+              key={c.id}
+              role="tab"
+              aria-selected={mobileCol === c.id}
+              onClick={() => jumpTo(c.id)}
+              className={cn(
+                "flex h-9 items-center justify-center gap-1.5 rounded-md text-[13px] font-medium transition-all",
+                mobileCol === c.id ? "bg-card text-foreground shadow-card" : "text-muted-foreground",
+              )}
+            >
+              {c.label}
+              <span className="tabular font-mono text-[11px] text-muted-foreground">{cols[c.id].length}</span>
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-x-auto px-6 py-5">
+      <div className="min-h-0 flex-1 px-4 py-4 md:px-8 md:py-5">
         {loading && !data ? (
           <div className="flex gap-4">
-            {COLUMNS.map((c) => (
-              <div key={c.id} className="flex-1 space-y-2">
+            {COLUMNS.map((c, i) => (
+              <div key={c.id} className={cn("flex-1 space-y-2", i > 0 && "hidden md:block")}>
                 <Skeleton className="h-5 w-24" />
-                <Skeleton className="h-28" />
-                <Skeleton className="h-28" />
+                <Skeleton className="h-32" />
+                <Skeleton className="h-32" />
               </div>
             ))}
           </div>
@@ -379,16 +428,20 @@ export function BoardPage({ leadId }: { leadId?: string }) {
               )
             }
           >
-            Runs collect posts, research them against your brief and score them with your filters. Qualified ones land here.
+            Runs collect posts, research them against your brief and score them with your rules. The ones worth your time land here.
           </Empty>
         ) : (
           <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd} onDragCancel={() => setActiveId(null)}>
-            <div className="flex h-full gap-4">
+            <div
+              ref={scroller}
+              onScroll={onScroll}
+              className="no-scrollbar -mx-4 flex h-full snap-x snap-mandatory gap-4 overflow-x-auto px-4 md:mx-0 md:snap-none md:overflow-visible md:px-0"
+            >
               {COLUMNS.map((c) => (
                 <Column key={c.id} col={c} leads={cols[c.id]} onOpen={open} />
               ))}
             </div>
-            <DragOverlay dropAnimation={{ duration: 180, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }}>
+            <DragOverlay dropAnimation={{ duration: 200, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }}>
               {activeLead ? <LeadCard lead={activeLead} overlay /> : null}
             </DragOverlay>
             <DismissZone active={dragging} />

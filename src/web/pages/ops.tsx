@@ -11,7 +11,7 @@ import { runNow } from "@/components/app-shell";
 import { DemandBadge, ScoreRing } from "./board";
 
 function Page({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto max-w-6xl px-6 py-8 animate-in-soft">{children}</div>;
+  return <div className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-10 animate-in-soft">{children}</div>;
 }
 
 const RUN_BADGE: Record<RunRow["status"], "info" | "success" | "warning" | "destructive" | "outline"> = {
@@ -33,13 +33,13 @@ export function RunStatus({ status }: { status: RunRow["status"] }) {
 
 function Stat({ label, value, hint, icon }: { label: string; value: React.ReactNode; hint?: React.ReactNode; icon?: React.ReactNode }) {
   return (
-    <Card className="p-5">
-      <div className="mb-3 flex items-center justify-between text-[13px] text-muted-foreground">
-        {label}
-        <span className="[&_svg]:size-4">{icon}</span>
+    <Card className="p-4 md:p-5">
+      <div className="mb-4 flex items-center justify-between">
+        <span className="eyebrow">{label}</span>
+        <span className="text-muted-foreground/70 [&_svg]:size-4">{icon}</span>
       </div>
-      <div className="text-3xl font-semibold tracking-tight tabular-nums">{value}</div>
-      {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
+      <div className="tabular font-display text-[40px] leading-none md:text-[48px]">{value}</div>
+      {hint && <div className="mt-2 text-xs text-muted-foreground">{hint}</div>}
     </Card>
   );
 }
@@ -68,12 +68,12 @@ export function OverviewPage() {
         }
       />
       {data && !data.ai.configured && (
-        <div className="mb-6 flex items-center gap-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-[13px]">
+        <div className="mb-6 flex items-center gap-3 rounded-lg border border-warning/30 bg-warning/8 px-4 py-3 text-[13px]">
           <CircleAlert className="size-4 text-warning" />
           AI research is not configured on this deployment (GEMINI_API_KEY). Posts will be collected but not researched.
         </div>
       )}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         {data ? (
           <>
             <Stat label="Open leads" value={open} hint={`${counts.new ?? 0} new · ${counts.reviewing ?? 0} reviewing`} icon={<Sparkles />} />
@@ -83,7 +83,7 @@ export function OverviewPage() {
               value={
                 <>
                   {data.aiCallsToday}
-                  <span className="text-lg text-muted-foreground">/{data.tenant.daily_ai_budget}</span>
+                  <span className="text-2xl text-muted-foreground">/{data.tenant.daily_ai_budget}</span>
                 </>
               }
               hint={data.ai.model}
@@ -170,7 +170,7 @@ function Funnel({ run }: { run: RunRow }) {
             <span className="font-mono tabular-nums">{st.n}</span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-foreground transition-all" style={{ width: `${(st.n / max) * 100}%`, opacity: 1 - i * 0.18 }} />
+            <div className={cn("h-full rounded-full transition-all", i === steps.length - 1 ? "bg-signal" : "bg-foreground")} style={{ width: `${(st.n / max) * 100}%`, opacity: i === steps.length - 1 ? 1 : 1 - i * 0.2 }} />
           </div>
         </div>
       ))}
@@ -200,13 +200,32 @@ export function RunsPage() {
       {!data && <Skeleton className="h-64 rounded-xl" />}
       {data && data.runs.length === 0 && <Empty icon={<Workflow />} title="No runs yet">Start one with Run now, or wait for the schedule.</Empty>}
       {data && data.runs.length > 0 && (
-        <Card className="overflow-hidden">
+        <>
+        <div className="grid gap-2 md:hidden">
+          {data.runs.map((r) => (
+            <button key={r.id} onClick={() => navigate(`/w/${ws.id}/runs/${r.id}`)} className="flex items-center gap-3 rounded-xl border bg-card p-4 text-left shadow-card active:bg-accent">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <RunStatus status={r.status} />
+                  <span className="text-xs capitalize text-muted-foreground">{r.trigger} · {timeAgo(r.created_at)}</span>
+                </div>
+                <div className="tabular mt-2 flex gap-4 font-mono text-xs text-muted-foreground">
+                  <span><b className="text-foreground">{r.stats.collected ?? 0}</b> collected</span>
+                  <span><b className="text-foreground">{r.stats.researched ?? 0}</b> researched</span>
+                  <span><b className="text-signal">{r.stats.leads ?? 0}</b> leads</span>
+                </div>
+              </div>
+              <ArrowRight className="size-4 text-muted-foreground" />
+            </button>
+          ))}
+        </div>
+        <Card className="hidden overflow-hidden md:block">
           <div className="overflow-x-auto">
             <table className="w-full text-[13px]">
               <thead>
-                <tr className="border-b bg-surface text-left text-xs text-muted-foreground">
+                <tr className="border-b bg-surface/70 text-left">
                   {["Status", "Started", "Trigger", "Collected", "Researched", "Leads", "Configs", ""].map((h) => (
-                    <th key={h} className="px-4 py-2.5 font-medium">
+                    <th key={h} className="eyebrow px-4 py-3 font-semibold">
                       {h}
                     </th>
                   ))}
@@ -222,7 +241,7 @@ export function RunsPage() {
                     <td className="px-4 py-3 capitalize text-muted-foreground">{r.trigger}</td>
                     <td className="px-4 py-3 font-mono tabular-nums">{r.stats.collected ?? 0}</td>
                     <td className="px-4 py-3 font-mono tabular-nums">{r.stats.researched ?? 0}</td>
-                    <td className="px-4 py-3 font-mono font-semibold tabular-nums">{r.stats.leads ?? 0}</td>
+                    <td className="px-4 py-3 font-mono font-semibold tabular-nums text-signal">{r.stats.leads ?? 0}</td>
                     <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
                       c{r.crawler_version}·i{r.intelligence_version}·f{r.filters_version}
                     </td>
@@ -235,6 +254,7 @@ export function RunsPage() {
             </table>
           </div>
         </Card>
+        </>
       )}
     </Page>
   );
@@ -267,7 +287,7 @@ export function RunDetailPage({ runId }: { runId: string }) {
         description={`Crawler v${run.crawler_version} · Intelligence v${run.intelligence_version} · Filters v${run.filters_version}`}
         actions={<RunStatus status={run.status} />}
       />
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <Stat label="Collected" value={run.stats.collected ?? 0} hint={`${run.stats.duplicates ?? 0} already seen`} />
         <Stat label="Skipped by pre-filter" value={run.stats.prefiltered_out ?? 0} hint="No AI spent" />
         <Stat label="Researched" value={run.stats.researched ?? 0} hint={`${run.stats.deferred_budget ?? 0} waiting on budget`} />
@@ -296,7 +316,7 @@ export function RunDetailPage({ runId }: { runId: string }) {
         </Card>
       )}
 
-      <div className="mt-8 mb-3 flex gap-1">
+      <div className="no-scrollbar mt-8 mb-3 flex gap-1 overflow-x-auto">
         {(["lead", "filtered", "skipped"] as const).map((t) => (
           <Button key={t} variant={tab === t ? "secondary" : "ghost"} size="sm" onClick={() => setTab(t)} className="capitalize">
             {t === "lead" ? "Leads" : t === "filtered" ? "Filtered by rules" : "Skipped before AI"}
@@ -353,7 +373,7 @@ export function SourcesPage() {
             <Card key={s.id}>
               <CardHeader className="flex-row items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="flex size-9 items-center justify-center rounded-lg border bg-surface">
+                  <div className="flex size-9 items-center justify-center rounded-lg border bg-surface text-signal">
                     <Radar className="size-4" />
                   </div>
                   <div>
@@ -366,20 +386,20 @@ export function SourcesPage() {
               <CardContent className="grid gap-4">
                 <div className="flex gap-8">
                   <div>
-                    <div className="text-2xl font-semibold tabular-nums">{t?.researched ?? 0}</div>
+                    <div className="tabular font-display text-[32px] leading-none">{t?.researched ?? 0}</div>
                     <div className="text-xs text-muted-foreground">posts evaluated</div>
                   </div>
                   <div>
-                    <div className="text-2xl font-semibold tabular-nums">{t?.leads ?? 0}</div>
+                    <div className="tabular font-display text-[32px] leading-none">{t?.leads ?? 0}</div>
                     <div className="text-xs text-muted-foreground">leads</div>
                   </div>
                   <div>
-                    <div className="text-2xl font-semibold tabular-nums">{t?.researched ? Math.round(((t.leads ?? 0) / t.researched) * 100) : 0}%</div>
+                    <div className="tabular font-display text-[32px] leading-none text-signal">{t?.researched ? Math.round(((t.leads ?? 0) / t.researched) * 100) : 0}%</div>
                     <div className="text-xs text-muted-foreground">yield</div>
                   </div>
                 </div>
                 <div>
-                  <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Query checkpoints</div>
+                  <div className="eyebrow mb-2">Query checkpoints</div>
                   <div className="grid gap-1">
                     {cps.length === 0 && <p className="text-[13px] text-muted-foreground">Not crawled yet.</p>}
                     {cps.map((c) => (

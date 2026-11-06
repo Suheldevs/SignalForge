@@ -5,10 +5,10 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const field =
-  "w-full min-w-0 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-destructive dark:bg-input/30";
+  "w-full min-w-0 rounded-md border border-input bg-card px-3 text-sm shadow-[inset_0_1px_1px_rgb(26_24_20/0.03)] transition-[color,box-shadow,border-color] outline-none placeholder:text-muted-foreground/70 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:border-signal/60 focus-visible:ring-[3px] focus-visible:ring-signal/15 aria-invalid:border-destructive";
 
 export function Input({ className, ...props }: React.ComponentProps<"input">) {
-  return <input className={cn(field, "h-9 py-1", className)} {...props} />;
+  return <input className={cn(field, "h-9 py-1 max-md:h-11", className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
@@ -45,12 +45,12 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Swit
   return (
     <SwitchPrimitive.Root
       className={cn(
-        "peer inline-flex h-[1.15rem] w-8 shrink-0 items-center rounded-full border border-transparent shadow-xs transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input dark:data-[state=unchecked]:bg-input/80",
+        "peer inline-flex h-[1.15rem] w-8 shrink-0 items-center rounded-full border border-transparent shadow-xs transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-signal data-[state=unchecked]:bg-input",
         className,
       )}
       {...props}
     >
-      <SwitchPrimitive.Thumb className="pointer-events-none block size-4 rounded-full bg-background ring-0 transition-transform data-[state=checked]:translate-x-[calc(100%-2px)] data-[state=unchecked]:translate-x-0 dark:data-[state=checked]:bg-primary-foreground" />
+      <SwitchPrimitive.Thumb className="pointer-events-none block size-4 rounded-full bg-card shadow-sm ring-0 transition-transform data-[state=checked]:translate-x-[calc(100%-2px)] data-[state=unchecked]:translate-x-0" />
     </SwitchPrimitive.Root>
   );
 }
@@ -85,14 +85,14 @@ export function TagInput({
     <div
       className={cn(
         field,
-        "flex min-h-9 flex-wrap items-center gap-1.5 py-1.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/40",
+        "flex min-h-9 flex-wrap items-center gap-1.5 py-1.5 max-md:min-h-11 focus-within:border-signal/60 focus-within:ring-[3px] focus-within:ring-signal/15",
       )}
       onClick={(e) => (e.currentTarget.querySelector("input") as HTMLInputElement | null)?.focus()}
     >
       {value.map((v, i) => (
         <span
           key={v + i}
-          className="inline-flex items-center gap-1 rounded-[5px] bg-secondary px-1.5 py-0.5 text-xs font-medium text-secondary-foreground"
+          className="inline-flex items-center gap-1 rounded-[4px] border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-secondary-foreground"
         >
           {v}
           <button

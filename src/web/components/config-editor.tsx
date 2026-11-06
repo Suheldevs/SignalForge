@@ -39,7 +39,7 @@ function Section({ title, description, children }: { title: string; description?
   return (
     <section className="grid gap-5 border-b py-6 first:pt-0 last:border-b-0 md:grid-cols-[220px_1fr] md:gap-8">
       <div className="space-y-1">
-        <h3 className="text-[13px] font-semibold">{title}</h3>
+        <h3 className="font-display text-[22px] leading-tight">{title}</h3>
         {description && <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>}
       </div>
       <div className="grid min-w-0 gap-5">{children}</div>
@@ -79,7 +79,7 @@ function ChipToggle<T extends string>({ options, value, onChange, labels }: { op
             onClick={() => onChange(on ? value.filter((v) => v !== o) : [...value, o])}
             className={cn(
               "h-7 rounded-md border px-2.5 text-xs font-medium transition-colors",
-              on ? "border-foreground/80 bg-foreground text-background" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+              on ? "border-foreground bg-foreground text-background" : "border-input bg-card text-muted-foreground hover:text-foreground",
             )}
           >
             {labels?.[o] ?? o.replace("_", " ")}
@@ -174,11 +174,11 @@ const WEIGHT_LABELS: Record<keyof Weights, { label: string; hint: string }> = {
   freshness: { label: "Freshness", hint: "Recent and still open?" },
 };
 const WEIGHT_COLOR: Record<keyof Weights, string> = {
-  demand: "bg-success",
-  serviceFit: "bg-info",
-  buyerClarity: "bg-violet",
+  demand: "bg-signal",
+  serviceFit: "bg-foreground",
+  buyerClarity: "bg-info",
   commercialClarity: "bg-warning",
-  freshness: "bg-foreground/60",
+  freshness: "bg-muted-foreground/60",
 };
 
 function FiltersEditor({ value, onChange }: { value: FilterConfig; onChange: (v: FilterConfig) => void }) {
@@ -227,7 +227,7 @@ function FiltersEditor({ value, onChange }: { value: FilterConfig; onChange: (v:
               step={5}
               value={value.weights[k]}
               onChange={(e) => setWeight(k, Number(e.target.value))}
-              className="col-span-2 h-1.5 w-full cursor-pointer accent-foreground"
+              className="col-span-2 h-1.5 w-full cursor-pointer accent-[var(--signal)]"
               aria-label={WEIGHT_LABELS[k].label}
             />
             <p className="col-span-2 text-xs text-muted-foreground">{WEIGHT_LABELS[k].hint}</p>
