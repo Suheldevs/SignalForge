@@ -107,7 +107,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           active ? "bg-card font-medium text-foreground shadow-card" : "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
         )}
       >
-        {active && <span className="absolute -left-3 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-signal" />}
+        {active && <span className="absolute -left-3 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-primary" />}
         <item.icon className={cn("size-[15px]", active ? "text-foreground" : "opacity-70")} strokeWidth={1.8} />
         {item.label}
       </Link>
@@ -163,7 +163,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             const active = isActive(`${base}/${n.to}`);
             return (
               <Link key={n.to} to={`${base}/${n.to}`} className="relative flex flex-col items-center justify-center gap-1 text-[10.5px] font-medium">
-                {active && <span className="absolute top-0 h-[2px] w-8 rounded-b-full bg-signal" />}
+                {active && <span className="absolute top-0 h-[2px] w-8 rounded-b-full bg-primary" />}
                 <n.icon className={cn("size-[21px]", active ? "text-foreground" : "text-muted-foreground")} strokeWidth={active ? 2.1 : 1.7} />
                 <span className={active ? "text-foreground" : "text-muted-foreground"}>{n.short ?? n.label}</span>
               </Link>
@@ -189,9 +189,9 @@ function MoreSheet({ open, onOpenChange, base }: { open: boolean; onOpenChange: 
   const items = [...NAV.filter((n) => !TABS.includes(n.to)), ...NAV_2];
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent hideClose className="gap-0 p-0 pt-2">
+      <DialogContent hideClose className="gap-0 px-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2">
         <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-input" />
-        <DialogTitle className="px-5 pb-3 pt-1 font-display text-2xl font-normal">{ws.name}</DialogTitle>
+        <DialogTitle className="px-5 pb-3 pt-1 font-display text-[17px]">{ws.name}</DialogTitle>
         <div className="grid px-2">
           {items.map((n) => (
             <Link
@@ -258,7 +258,7 @@ function WorkspaceSwitcher({ current, compact }: { current: Workspace; compact?:
       >
         <Logo className={compact ? "size-7" : "size-7"} />
         <div className="min-w-0 flex-1">
-          <div className="truncate font-display text-[19px] leading-none">{current.name}</div>
+          <div className="truncate text-[14px] font-semibold leading-none tracking-[-0.01em]">{current.name}</div>
           {!compact && <div className="mt-1 text-[11px] capitalize leading-none text-muted-foreground">{current.role}</div>}
         </div>
         <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
@@ -267,9 +267,9 @@ function WorkspaceSwitcher({ current, compact }: { current: Workspace; compact?:
         <DropdownMenuLabel className="eyebrow">Workspaces</DropdownMenuLabel>
         {data?.workspaces.map((w) => (
           <DropdownMenuItem key={w.id} onSelect={() => navigate(`/w/${w.id}/${w.onboarding_state === "active" ? "leads" : "onboarding"}`)}>
-            <span className="flex size-6 items-center justify-center rounded-md border bg-card font-display text-sm">{w.name[0]?.toUpperCase()}</span>
+            <span className="flex size-6 items-center justify-center rounded-md border bg-card text-xs font-semibold">{w.name[0]?.toUpperCase()}</span>
             <span className="flex-1 truncate">{w.name}</span>
-            {w.id === current.id && <Check className="!text-signal" />}
+            {w.id === current.id && <Check className="!text-primary" />}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

@@ -39,10 +39,17 @@ const COLUMNS: { id: Col; label: string; dot: string; hint: string }[] = [
 
 type Columns = Record<Col, BoardLead[]>;
 
-function group(leads: BoardLead[]): Columns {
+type Sort = "manual" | "score" | "newest";
+function group(leads: BoardLead[], sort: Sort = "manual"): Columns {
   const out: Columns = { new: [], reviewing: [], qualified: [] };
   for (const l of leads) if (l.status !== "dismissed") out[l.status as Col].push(l);
-  for (const k of Object.keys(out) as Col[]) out[k].sort((a, b) => a.position - b.position);
+  const by =
+    sort === "score"
+      ? (a: BoardLead, b: BoardLead) => b.score - a.score
+      : sort === "newest"
+        ? (a: BoardLead, b: BoardLead) => (b.published_at ?? b.created_at) - (a.published_at ?? a.created_at)
+        : (a: BoardLead, b: BoardLead) => a.position - b.position;
+  for (const k of Object.keys(out) as Col[]) out[k].sort(by);
   return out;
 }
 
@@ -59,72 +66,89 @@ export function scoreTone(score: number) {
   return score >= 75 ? "text-signal" : score >= 55 ? "text-foreground/70" : "text-muted-foreground/60";
 }
 
-export function DemandBadge({ type }: { type: string }) {
+export function DemandBadge({ type, short }: { type: string; short?: boolean }) {
   const v = type === "active" ? "success" : type === "emerging" ? "warning" : "outline";
-  return <Badge variant={v}>{type === "target_account" ? "Target account" : type === "active" ? "Active demand" : type === "emerging" ? "Emerging" : type}</Badge>;
+  const long = { active: "Active demand", emerging: "Emerging", target_account: "Target account" } as Record<string, string>;
+  const brief = { active: "Active", emerging: "Emerging", target_account: "Target" } as Record<string, string>;
+  return <Badge variant={v}>{(short ? brief : long)[type] ?? type}</Badge>;
 }
 
-export function ScoreRing({ score, size = 30 }: { score: number; size?: number }) {
-  const r = size / 2 - 2.5;
-  const c = 2 * Math.PI * r;
+/** Compact score: number in a tinted pill. Sunset only when it's genuinely strong. */
+export function ScorePill({ score, className }: { score: number; className?: string }) {
   return (
-    <div className={cn("relative shrink-0", scoreTone(score))} style={{ width: size, height: size }}>
-      <svg viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} className="stroke-border" strokeWidth="2.5" fill="none" />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          stroke="currentColor"
-          strokeWidth="2.5"
-          fill="none"
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - score / 100)}
-        />
-      </svg>
-      <span className="tabular absolute inset-0 flex items-center justify-center font-mono text-[10px] font-semibold text-foreground">{score}</span>
-    </div>
+    <span
+      className={cn(
+        "tabular inline-flex h-6 min-w-9 shrink-0 items-center justify-center rounded-md px-1.5 font-mono text-[12px] font-semibold",
+        score >= 75 ? "bg-signal/12 text-signal" : score >= 55 ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
+        className,
+      )}
+      aria-label={`Score ${score}`}
+    >
+      {score}
+    </span>
   );
 }
 
+const SYMBOL: Record<string, string> = { USD: "$", EUR: "€", GBP: "£", INR: "₹", AUD: "A$", CAD: "C$" };
+/** "USD 5000–8000" → "$5k–8k" */
+export function shortBudget(v: string | null): string | null {
+  if (!v) return null;
+  const m = v.match(/^([A-Z]{3})\s+([\d.]+)(?:\s*[–-]\s*([\d.]+))?/);
+  if (!m) return v.length > 14 ? v.slice(0, 13) + "…" : v;
+  const k = (n: string) => {
+    const x = Number(n);
+    return x >= 1000 ? `${Math.round(x / 100) / 10}k`.replace(".0k", "k") : String(Math.round(x));
+  };
+  const sym = SYMBOL[m[1]!] ?? `${m[1]} `;
+  return m[3] ? `${sym}${k(m[2]!)}–${k(m[3])}` : `${sym}${k(m[2]!)}`;
+}
+
+const SOURCE_DOT: Record<string, string> = {
+  freelancer: "bg-[#29b2fe]",
+  hackernews: "bg-[#ff6600]",
+  upwork: "bg-[#14a800]",
+  linkedin: "bg-[#0a66c2]",
+  reddit: "bg-[#ff4500]",
+  x: "bg-foreground",
+  web: "bg-muted-foreground",
+};
+
 function LeadCard({ lead, overlay, onOpen }: { lead: BoardLead; overlay?: boolean; onOpen?: () => void }) {
-  const techs = (lead.technologies ?? "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 3);
+  const tech = (lead.technologies ?? "").split(",").map((s) => s.trim()).filter(Boolean)[0];
+  const budget = shortBudget(lead.budget);
   return (
     <div
       onClick={onOpen}
       className={cn(
-        "group/card relative cursor-grab touch-manipulation select-none rounded-lg border bg-card p-3.5 text-left shadow-card transition-[box-shadow,border-color,transform] hover:border-input hover:shadow-[0_1px_0_rgb(26_24_20/0.04),0_6px_16px_-6px_rgb(26_24_20/0.18)] active:cursor-grabbing",
-        lead.priority === "high" && "before:absolute before:inset-y-3 before:left-0 before:w-[2px] before:rounded-r before:bg-signal",
-        overlay && "rotate-[1.2deg] scale-[1.02] cursor-grabbing border-input shadow-lift",
+        "group/card relative cursor-grab touch-manipulation select-none overflow-hidden rounded-lg border bg-card p-3 text-left shadow-card transition-[box-shadow,border-color] md:p-3.5",
+        "hover:border-input hover:shadow-[0_1px_2px_rgb(14_59_69/0.06),0_8px_20px_-8px_rgb(14_59_69/0.2)] active:cursor-grabbing",
+        lead.priority === "high" && "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-signal",
+        overlay && "rotate-[1deg] cursor-grabbing border-input shadow-lift",
       )}
     >
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="mb-1.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            {lead.priority === "high" && (
-              <Tip content="High priority">
-                <Flame className="size-3 text-signal" />
-              </Tip>
-            )}
-            <span>{SOURCE_LABEL[lead.source] ?? lead.source}</span>
-            <span>·</span>
-            <span>{timeAgo(lead.published_at ?? lead.created_at)}</span>
-          </div>
-          <h4 className="line-clamp-2 text-[14px] font-medium leading-snug tracking-[-0.005em]">{lead.title}</h4>
-        </div>
-        <ScoreRing score={lead.score} />
+      <div className="flex items-center gap-2 text-[11.5px] text-muted-foreground">
+        <span className={cn("size-1.5 shrink-0 rounded-full", SOURCE_DOT[lead.source] ?? "bg-muted-foreground")} />
+        <span className="truncate">
+          {SOURCE_LABEL[lead.source] ?? lead.source} · {timeAgo(lead.published_at ?? lead.created_at)}
+        </span>
+        {lead.priority === "high" && (
+          <Tip content="High priority">
+            <Flame className="size-3 shrink-0 text-signal" />
+          </Tip>
+        )}
+        <ScorePill score={lead.score} className="ml-auto" />
       </div>
-      {lead.summary && <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{lead.summary}</p>}
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        <DemandBadge type={lead.demand_type} />
-        {lead.budget && <Badge variant="outline" className="font-mono text-foreground/80">{lead.budget}</Badge>}
-        {techs.map((t) => (
-          <Badge key={t} variant="secondary">
-            {t}
+      <h4 className="mt-2 line-clamp-2 break-words text-[14px] font-medium leading-[1.35] tracking-[-0.01em]">{lead.title}</h4>
+      {lead.summary && <p className="mt-1.5 hidden text-[12.5px] leading-relaxed text-muted-foreground md:line-clamp-2">{lead.summary}</p>}
+      <div className="mt-2.5 flex min-w-0 items-center gap-1.5">
+        <DemandBadge type={lead.demand_type} short />
+        {budget && <span className="tabular truncate font-mono text-[11.5px] text-foreground/75">{budget}</span>}
+        {tech && (
+          <Badge variant="secondary" className="hidden max-w-28 truncate md:inline-flex">
+            {tech}
           </Badge>
-        ))}
-        <span className="ml-auto flex items-center gap-2 text-muted-foreground">
+        )}
+        <span className="ml-auto flex shrink-0 items-center gap-2 text-muted-foreground">
           {lead.notes > 0 && (
             <span className="flex items-center gap-0.5 text-[11px]">
               <MessageSquare className="size-3" />
@@ -161,17 +185,17 @@ function Column({ col, leads, onOpen }: { col: (typeof COLUMNS)[number]; leads: 
   const { setNodeRef, isOver } = useDroppable({ id: `col:${col.id}`, data: { status: col.id } });
   return (
     <div data-col={col.id} className="flex w-[calc(100vw-2rem)] shrink-0 snap-center flex-col md:w-auto md:min-w-0 md:flex-1">
-      <div className="mb-2.5 hidden items-baseline gap-2 px-1 md:flex">
-        <span className={cn("size-1.5 translate-y-[-2px] rounded-full", col.dot)} />
-        <span className="font-display text-[20px] leading-none">{col.label}</span>
-        <span className="tabular font-mono text-xs text-muted-foreground">{leads.length}</span>
-        <span className="ml-auto hidden text-[11px] text-muted-foreground lg:inline">{col.hint}</span>
+      <div className="mb-2 hidden items-center gap-2 px-1 md:flex">
+        <span className={cn("size-2 rounded-full", col.dot)} />
+        <span className="text-[13px] font-semibold">{col.label}</span>
+        <span className="tabular rounded-full bg-muted px-1.5 py-px font-mono text-[11px] text-muted-foreground">{leads.length}</span>
+        <span className="ml-auto hidden text-[11px] text-muted-foreground xl:inline">{col.hint}</span>
       </div>
       <div
         ref={setNodeRef}
         className={cn(
-          "scroll-thin flex min-h-48 flex-1 flex-col gap-2 rounded-xl border border-transparent bg-surface p-2 transition-colors md:overflow-y-auto",
-          isOver && "border-dashed border-signal/40 bg-signal/[0.04]",
+          "scroll-thin flex min-h-48 flex-1 flex-col gap-2 rounded-xl border border-transparent bg-surface/80 p-1.5 transition-colors md:overflow-y-auto md:p-2",
+          isOver && "border-dashed border-primary/40 bg-primary/[0.04]",
         )}
       >
         <SortableContext items={leads.map((l) => l.id)} strategy={verticalListSortingStrategy}>
@@ -179,7 +203,12 @@ function Column({ col, leads, onOpen }: { col: (typeof COLUMNS)[number]; leads: 
             <SortableLead key={l.id} lead={l} onOpen={() => onOpen(l.id)} />
           ))}
         </SortableContext>
-        {leads.length === 0 && <div className="flex flex-1 items-center justify-center py-10 text-center font-display text-lg italic text-muted-foreground/70">Nothing here yet</div>}
+        {leads.length === 0 && (
+          <div className="flex flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-input px-4 py-10 text-center">
+            <span className="text-[13px] font-medium">No {col.label.toLowerCase()} leads</span>
+            <span className="text-xs text-muted-foreground">{col.id === "new" ? "Run a crawl or capture a post." : "Drag a card here."}</span>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -208,6 +237,21 @@ export function BoardPage({ leadId }: { leadId?: string }) {
   const [debounced, setDebounced] = React.useState(search);
   const [source, setSource] = React.useState<string | null>(null);
   const [minScore, setMinScore] = React.useState(0);
+  const [sort, setSort] = React.useState<Sort>(() => {
+    try {
+      return (localStorage.getItem("sf-board-sort") as Sort) || "manual";
+    } catch {
+      return "manual";
+    }
+  });
+  const chooseSort = (v: Sort) => {
+    setSort(v);
+    try {
+      localStorage.setItem("sf-board-sort", v);
+    } catch {
+      /* private mode */
+    }
+  };
   React.useEffect(() => {
     const t = setTimeout(() => setDebounced(search), 250);
     return () => clearTimeout(t);
@@ -224,8 +268,8 @@ export function BoardPage({ leadId }: { leadId?: string }) {
   const [activeId, setActiveId] = React.useState<string | null>(null);
   const dragging = activeId !== null;
   React.useEffect(() => {
-    if (data && !dragging) setCols(group(data.leads));
-  }, [data, dragging]);
+    if (data && !dragging) setCols(group(data.leads, sort));
+  }, [data, dragging, sort]);
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
@@ -272,7 +316,7 @@ export function BoardPage({ leadId }: { leadId?: string }) {
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     setActiveId(null);
-    const snapshot = data ? group(data.leads) : cols;
+    const snapshot = data ? group(data.leads, sort) : cols;
     const rollback = () => setCols(snapshot);
     if (!over) return rollback();
     const id = String(active.id);
@@ -313,7 +357,11 @@ export function BoardPage({ leadId }: { leadId?: string }) {
   const [mobileCol, setMobileCol] = React.useState<Col>("new");
   const jumpTo = (c: Col) => {
     setMobileCol(c);
-    scroller.current?.querySelector<HTMLElement>(`[data-col="${c}"]`)?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    // Scroll only the board strip. scrollIntoView would also move the page
+    // (iOS Safari shifts the whole document sideways).
+    const el = scroller.current;
+    const target = el?.querySelector<HTMLElement>(`[data-col="${c}"]`);
+    if (el && target) el.scrollTo({ left: target.offsetLeft - 16, behavior: "smooth" });
   };
   const onScroll = () => {
     const el = scroller.current;
@@ -329,8 +377,8 @@ export function BoardPage({ leadId }: { leadId?: string }) {
       <div className="px-4 pt-5 md:px-8 md:pt-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="font-display text-[34px] md:text-[40px]">
-              Lead <span className="italic">board</span>
+            <h1 className="font-display text-[26px] md:text-[28px]">
+              Lead board
             </h1>
             <p className="mt-1 text-[13px] text-muted-foreground">
               <span className="tabular font-mono text-foreground">{total}</span> open opportunities across your sources
@@ -356,7 +404,7 @@ export function BoardPage({ leadId }: { leadId?: string }) {
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className={cn("max-md:size-11 max-md:px-0", filters && "border-signal/40 text-signal")} aria-label="Filter">
+              <Button variant="outline" size="sm" className={cn("max-md:size-11 max-md:px-0", filters && "border-primary/50 text-primary")} aria-label="Filter">
                 <Filter />
                 <span className="hidden md:inline">Filter</span>
                 {filters > 0 && <span className="tabular font-mono text-[11px]">{filters}</span>}
@@ -367,6 +415,19 @@ export function BoardPage({ leadId }: { leadId?: string }) {
               {[null, "freelancer", "hackernews", "upwork", "linkedin", "reddit", "x", "web"].map((s) => (
                 <DropdownMenuCheckItem key={s ?? "all"} checked={source === s} onSelect={() => setSource(s)}>
                   {s ? SOURCE_LABEL[s] : "All sources"}
+                </DropdownMenuCheckItem>
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="eyebrow">Sort</DropdownMenuLabel>
+              {(
+                [
+                  ["manual", "Board order"],
+                  ["score", "Highest score"],
+                  ["newest", "Newest first"],
+                ] as const
+              ).map(([v, label]) => (
+                <DropdownMenuCheckItem key={v} checked={sort === v} onSelect={() => chooseSort(v)}>
+                  {label}
                 </DropdownMenuCheckItem>
               ))}
               <DropdownMenuSeparator />
@@ -435,7 +496,7 @@ export function BoardPage({ leadId }: { leadId?: string }) {
             <div
               ref={scroller}
               onScroll={onScroll}
-              className="no-scrollbar -mx-4 flex h-full snap-x snap-mandatory gap-4 overflow-x-auto px-4 md:mx-0 md:snap-none md:overflow-visible md:px-0"
+              className="no-scrollbar relative -mx-4 flex h-full snap-x snap-mandatory gap-3 overflow-x-auto px-4 md:mx-0 md:snap-none md:gap-4 md:overflow-visible md:px-0"
             >
               {COLUMNS.map((c) => (
                 <Column key={c.id} col={c} leads={cols[c.id]} onOpen={open} />

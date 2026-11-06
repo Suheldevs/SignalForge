@@ -82,7 +82,7 @@ export function ConfigPage() {
               {q.data && !row && <p className="text-[13px] text-muted-foreground">Not configured yet — finish onboarding.</p>}
               {row && (
                 <Card>
-                  <CardHeader className="flex-row items-start justify-between border-b pb-5">
+                  <CardHeader className="flex-row items-start justify-between gap-3 border-b pb-5">
                     <div>
                       <div className="eyebrow">{CONFIG_META[k].eyebrow}</div>
                       <CardTitle className="mt-1">
@@ -583,7 +583,7 @@ function ExtensionCard() {
         </div>
       </CardContent>
       <CardFooter className="justify-between">
-        <span className="text-xs text-muted-foreground">Tokens only allow capturing into {ws.name}.</span>
+        <span className="min-w-0 flex-1 text-xs text-muted-foreground">Tokens only allow capturing into {ws.name}.</span>
         <Button size="sm" onClick={create} loading={busy}>
           <KeyRound /> Create connect token
         </Button>

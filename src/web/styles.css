@@ -10,70 +10,70 @@
  */
 :root {
   --radius: 0.5rem;
-  --paper: #f7f5f0;
-  --background: var(--paper);
-  --foreground: #1a1814;
-  --card: #fffefb;
-  --card-foreground: #1a1814;
-  --popover: #fffefb;
-  --popover-foreground: #1a1814;
-  --primary: #1a1814;
-  --primary-foreground: #f7f5f0;
-  --secondary: #efebe3;
-  --secondary-foreground: #2a2620;
-  --muted: #eeeae2;
-  --muted-foreground: #6b655c;
-  --accent: #ece7dd;
-  --accent-foreground: #1a1814;
-  --destructive: #b42318;
-  --border: #e3ddd1;
-  --input: #dcd5c7;
-  --ring: #e8590c;
-  --sidebar: #f1eee7;
-  --surface: #f3f0e9;
-  --signal: #e8590c;
-  --success: #3f7d3a;
-  --warning: #b7791f;
-  --info: #2f5d8a;
-  --violet: #7a4e8c;
-  --shadow-card: 0 1px 0 rgb(26 24 20 / 0.03), 0 1px 3px rgb(26 24 20 / 0.06);
-  --shadow-lift: 0 1px 0 rgb(26 24 20 / 0.04), 0 12px 32px -8px rgb(26 24 20 / 0.22);
+  /* Soft pearl surfaces, deep midnight-teal ink and primary, warm-sunset accent. */
+  --background: #f6f7f5;
+  --foreground: #13242a;
+  --card: #ffffff;
+  --card-foreground: #13242a;
+  --popover: #ffffff;
+  --popover-foreground: #13242a;
+  --primary: #0e3b45;
+  --primary-foreground: #f6f7f5;
+  --secondary: #eaeeec;
+  --secondary-foreground: #13242a;
+  --muted: #edf0ee;
+  --muted-foreground: #5d6c70;
+  --accent: #e9eeec;
+  --accent-foreground: #13242a;
+  --destructive: #c0392b;
+  --border: #e1e6e3;
+  --input: #d5dcd9;
+  --ring: #0e3b45;
+  --sidebar: #eff2f0;
+  --surface: #f0f3f1;
+  --signal: #f0703f;
+  --success: #24806a;
+  --warning: #c7801f;
+  --info: #2f6a8f;
+  --violet: #6b5aa6;
+  --shadow-card: 0 1px 2px rgb(14 59 69 / 0.06), 0 0 0 1px rgb(14 59 69 / 0.02);
+  --shadow-lift: 0 12px 32px -8px rgb(14 59 69 / 0.25), 0 2px 6px rgb(14 59 69 / 0.06);
 }
 
 .dark {
-  --paper: #151311;
-  --background: var(--paper);
-  --foreground: #ede8df;
-  --card: #1c1a17;
-  --card-foreground: #ede8df;
-  --popover: #201d1a;
-  --popover-foreground: #ede8df;
-  --primary: #ede8df;
-  --primary-foreground: #151311;
-  --secondary: #26231f;
-  --secondary-foreground: #ede8df;
-  --muted: #24211d;
-  --muted-foreground: #9a9286;
-  --accent: #2a2622;
-  --accent-foreground: #ede8df;
-  --destructive: #f0806f;
-  --border: #2e2a25;
-  --input: #3a352f;
-  --ring: #f07a3a;
-  --sidebar: #181614;
-  --surface: #1a1815;
-  --signal: #f07a3a;
-  --success: #8bbf7c;
-  --warning: #e0b05a;
-  --info: #8fb3d9;
-  --violet: #c39bd3;
-  --shadow-card: 0 1px 0 rgb(0 0 0 / 0.25);
-  --shadow-lift: 0 16px 40px -10px rgb(0 0 0 / 0.6);
+  /* Deep graphite + soft cloud white. */
+  --background: #16181b;
+  --foreground: #e8ebee;
+  --card: #1d2024;
+  --card-foreground: #e8ebee;
+  --popover: #22262a;
+  --popover-foreground: #e8ebee;
+  --primary: #3fb6ad;
+  --primary-foreground: #0f1214;
+  --secondary: #262a2f;
+  --secondary-foreground: #e8ebee;
+  --muted: #23272b;
+  --muted-foreground: #9aa3ab;
+  --accent: #2a2f34;
+  --accent-foreground: #e8ebee;
+  --destructive: #f07a6a;
+  --border: #2c3136;
+  --input: #383e44;
+  --ring: #3fb6ad;
+  --sidebar: #191c1f;
+  --surface: #1a1d20;
+  --signal: #ff8a5c;
+  --success: #5cc6a6;
+  --warning: #e8b45f;
+  --info: #7fb2d6;
+  --violet: #a99be0;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-lift: 0 16px 40px -10px rgb(0 0 0 / 0.65);
 }
 
 @theme inline {
-  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --radius-sm: calc(var(--radius) - 3px);
   --radius-md: calc(var(--radius) - 1px);
@@ -120,11 +120,16 @@
   }
   body {
     @apply bg-background text-foreground font-sans text-sm;
-    font-feature-settings: "kern", "liga", "calt";
+    font-feature-settings: "cv11", "ss01", "ss03";
     overscroll-behavior-y: none;
   }
   ::selection {
-    background: color-mix(in oklab, var(--signal) 22%, transparent);
+    background: color-mix(in oklab, var(--primary) 18%, transparent);
+  }
+  /* Never let one wide element push the whole app sideways on phones.
+     clip (not hidden) keeps position: sticky working. */
+  #root {
+    overflow-x: clip;
   }
   /* iOS zooms inputs under 16px; keep them 16px on touch screens. */
   @media (pointer: coarse) {
@@ -132,11 +137,12 @@
   }
 }
 
+/* Headings: Inter semibold, tight tracking. One weight for every heading. */
 @utility font-display {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.2;
 }
 
 /* Small-caps section labels used throughout (editorial running heads). */

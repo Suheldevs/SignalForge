@@ -29,7 +29,7 @@ import {
   DropdownMenuTrigger,
   SheetContent,
 } from "@/components/ui/overlay";
-import { DemandBadge, ScoreRing } from "./board";
+import { DemandBadge, ScorePill } from "./board";
 
 const STATUS_DOT: Record<LeadStatus, string> = { new: "bg-info", reviewing: "bg-warning", qualified: "bg-success", dismissed: "bg-muted-foreground" };
 
@@ -143,8 +143,8 @@ export function LeadSheet({ leadId, onClose }: { leadId: string; onClose: () => 
                 {SOURCE_LABEL[lead.source] ?? lead.source} <span className="text-border">/</span> {timeAgo(lead.published_at)}
               </div>
               <div className="mb-7 flex items-start gap-4">
-                <DialogTitle className="flex-1 font-display text-[32px] leading-[1.05] md:text-[38px]">{lead.title}</DialogTitle>
-                <ScoreRing score={lead.score} size={48} />
+                <DialogTitle className="min-w-0 flex-1 break-words font-display text-[22px] md:text-[26px]">{lead.title}</DialogTitle>
+                <ScorePill score={lead.score} className="h-9 min-w-12 rounded-lg text-[15px]" />
               </div>
               <DialogDescription className="sr-only">Lead details, evidence and review actions</DialogDescription>
 
@@ -220,7 +220,7 @@ export function LeadSheet({ leadId, onClose }: { leadId: string; onClose: () => 
               </div>
 
               {/* Summary + suggested action */}
-              {x.summary && <p className="mb-6 font-display text-[21px] italic leading-snug text-foreground/85">{x.summary}</p>}
+              {x.summary && <p className="mb-6 text-[15px] leading-relaxed text-foreground/85">{x.summary}</p>}
               {x.suggestedAction && (
                 <div className="mb-9 flex gap-3 rounded-lg border border-signal/25 bg-signal/[0.05] p-4">
                   <Lightbulb className="mt-0.5 size-4 shrink-0 text-signal" />
@@ -271,9 +271,9 @@ export function LeadSheet({ leadId, onClose }: { leadId: string; onClose: () => 
                 <Heading>Evidence</Heading>
                 <div className="grid gap-2">
                   {FIELD_KEYS.filter((k) => x.fields[k].evidence).map((k) => (
-                    <figure key={k} className="border-l-2 border-signal/50 py-1 pl-4 text-[13px]">
+                    <figure key={k} className="border-l-2 border-primary/40 py-1 pl-4 text-[13px]">
                       <figcaption className="eyebrow mb-1">{FIELD_LABELS[k]}</figcaption>
-                      <blockquote className="font-display text-[17px] italic leading-snug">“{x.fields[k].evidence}”</blockquote>
+                      <blockquote className="break-words text-[14px] leading-relaxed text-foreground/85">“{x.fields[k].evidence}”</blockquote>
                     </figure>
                   ))}
                   {!FIELD_KEYS.some((k) => x.fields[k].evidence) && <p className="text-[13px] text-muted-foreground">No quotable evidence extracted.</p>}

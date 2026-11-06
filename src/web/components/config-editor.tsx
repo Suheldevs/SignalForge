@@ -37,9 +37,9 @@ function LinesInput({ value, onChange, rows = 4, placeholder }: { value: string[
 
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-5 border-b py-6 first:pt-0 last:border-b-0 md:grid-cols-[220px_1fr] md:gap-8">
+    <section className="grid min-w-0 gap-4 border-b py-6 first:pt-0 last:border-b-0 md:grid-cols-[220px_1fr] md:gap-8">
       <div className="space-y-1">
-        <h3 className="font-display text-[22px] leading-tight">{title}</h3>
+        <h3 className="font-display text-[15px]">{title}</h3>
         {description && <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>}
       </div>
       <div className="grid min-w-0 gap-5">{children}</div>
@@ -49,8 +49,8 @@ function Section({ title, description, children }: { title: string; description?
 
 function NumberInput({ value, onChange, min, max, prefix, suffix, placeholder }: { value: number | null; onChange: (v: number | null) => void; min?: number; max?: number; prefix?: string; suffix?: string; placeholder?: string }) {
   return (
-    <div className="relative flex items-center">
-      {prefix && <span className="pointer-events-none absolute left-3 text-muted-foreground">{prefix}</span>}
+    <div className="relative w-full max-w-48">
+      {prefix && <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">{prefix}</span>}
       <Input
         type="number"
         inputMode="numeric"
@@ -58,10 +58,10 @@ function NumberInput({ value, onChange, min, max, prefix, suffix, placeholder }:
         max={max}
         value={value ?? ""}
         placeholder={placeholder}
-        className={cn("max-w-48 tabular-nums", prefix && "pl-7", suffix && "pr-14")}
+        className={cn("tabular-nums", prefix && "pl-7", suffix && "pr-14")}
         onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
       />
-      {suffix && <span className="pointer-events-none -ml-12 text-xs text-muted-foreground">{suffix}</span>}
+      {suffix && <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">{suffix}</span>}
     </div>
   );
 }
@@ -174,8 +174,8 @@ const WEIGHT_LABELS: Record<keyof Weights, { label: string; hint: string }> = {
   freshness: { label: "Freshness", hint: "Recent and still open?" },
 };
 const WEIGHT_COLOR: Record<keyof Weights, string> = {
-  demand: "bg-signal",
-  serviceFit: "bg-foreground",
+  demand: "bg-primary",
+  serviceFit: "bg-signal",
   buyerClarity: "bg-info",
   commercialClarity: "bg-warning",
   freshness: "bg-muted-foreground/60",
@@ -227,7 +227,7 @@ function FiltersEditor({ value, onChange }: { value: FilterConfig; onChange: (v:
               step={5}
               value={value.weights[k]}
               onChange={(e) => setWeight(k, Number(e.target.value))}
-              className="col-span-2 h-1.5 w-full cursor-pointer accent-[var(--signal)]"
+              className="col-span-2 h-1.5 w-full cursor-pointer accent-[var(--primary)]"
               aria-label={WEIGHT_LABELS[k].label}
             />
             <p className="col-span-2 text-xs text-muted-foreground">{WEIGHT_LABELS[k].hint}</p>

@@ -13,12 +13,12 @@ function AuthFrame({ title, subtitle, children, footer }: { title: string; subti
   return (
     <div className="grid min-h-svh lg:grid-cols-[1.05fr_1fr]">
       {/* Editorial panel */}
-      <aside className="paper-grain relative hidden flex-col justify-between overflow-hidden border-r bg-sidebar p-12 lg:flex">
+      <aside className="relative hidden flex-col justify-between overflow-hidden border-r bg-sidebar p-12 lg:flex">
         <Wordmark />
         <div className="max-w-md">
           <p className="eyebrow mb-5">For software agencies</p>
-          <h2 className="font-display text-[56px] leading-[0.98]">
-            Find the work <span className="italic text-signal">worth</span> winning.
+          <h2 className="font-display text-[40px] leading-[1.1] tracking-[-0.03em]">
+            Find the work <span className="text-signal">worth</span> winning.
           </h2>
           <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
             SignalForge reads project boards and tenders, researches every post against what you sell, and shows you why each one is worth a
@@ -31,7 +31,7 @@ function AuthFrame({ title, subtitle, children, footer }: { title: string; subti
             <span className="tabular font-mono text-[13px] tracking-normal text-signal">82</span>
           </div>
           <div className="text-[15px] font-medium">Build a B2B marketplace</div>
-          <blockquote className="mt-3 border-l-2 border-signal/50 pl-3 font-display text-[17px] italic leading-snug text-foreground/80">
+          <blockquote className="mt-3 border-l-2 border-primary/40 pl-3 text-[14px] leading-relaxed text-foreground/80">
             “Looking for a team to build a marketplace with buyer and seller dashboards…”
           </blockquote>
           <div className="mt-4 flex gap-1.5 text-[11px]">
@@ -48,7 +48,7 @@ function AuthFrame({ title, subtitle, children, footer }: { title: string; subti
           <Wordmark />
         </div>
         <div className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center py-10 animate-in-soft">
-          <h1 className="font-display text-[40px] leading-[1.02]">{title}</h1>
+          <h1 className="font-display text-[26px] md:text-[28px]">{title}</h1>
           <p className="mb-8 mt-3 text-[14px] leading-relaxed text-muted-foreground">{subtitle}</p>
           {children}
           {footer && <div className="mt-8 border-t pt-6 text-[13px] text-muted-foreground">{footer}</div>}

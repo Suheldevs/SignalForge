@@ -8,7 +8,7 @@ import { cn, formatDate, SOURCE_LABEL, timeAgo } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, Empty, PageHeader, Skeleton } from "@/components/ui/misc";
 import { runNow } from "@/components/app-shell";
-import { DemandBadge, ScoreRing } from "./board";
+import { DemandBadge, ScorePill, shortBudget } from "./board";
 
 function Page({ children }: { children: React.ReactNode }) {
   return <div className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-10 animate-in-soft">{children}</div>;
@@ -33,13 +33,13 @@ export function RunStatus({ status }: { status: RunRow["status"] }) {
 
 function Stat({ label, value, hint, icon }: { label: string; value: React.ReactNode; hint?: React.ReactNode; icon?: React.ReactNode }) {
   return (
-    <Card className="p-4 md:p-5">
-      <div className="mb-4 flex items-center justify-between">
-        <span className="eyebrow">{label}</span>
-        <span className="text-muted-foreground/70 [&_svg]:size-4">{icon}</span>
+    <Card className="min-w-0 overflow-hidden p-4 md:p-5">
+      <div className="mb-3 flex min-w-0 items-center justify-between gap-2 md:mb-4">
+        <span className="eyebrow truncate">{label}</span>
+        <span className="hidden shrink-0 text-muted-foreground/70 sm:block [&_svg]:size-4">{icon}</span>
       </div>
-      <div className="tabular font-display text-[40px] leading-none md:text-[48px]">{value}</div>
-      {hint && <div className="mt-2 text-xs text-muted-foreground">{hint}</div>}
+      <div className="tabular truncate font-display text-[26px] leading-none md:text-[30px]">{value}</div>
+      {hint && <div className="mt-2 truncate text-xs text-muted-foreground">{hint}</div>}
     </Card>
   );
 }
@@ -79,20 +79,20 @@ export function OverviewPage() {
             <Stat label="Open leads" value={open} hint={`${counts.new ?? 0} new · ${counts.reviewing ?? 0} reviewing`} icon={<Sparkles />} />
             <Stat label="Qualified" value={counts.qualified ?? 0} hint={`${counts.dismissed ?? 0} dismissed`} icon={<ArrowUpRight />} />
             <Stat
-              label="AI research today"
+              label="AI today"
               value={
                 <>
                   {data.aiCallsToday}
-                  <span className="text-2xl text-muted-foreground">/{data.tenant.daily_ai_budget}</span>
+                  <span className="text-lg font-medium text-muted-foreground">/{data.tenant.daily_ai_budget}</span>
                 </>
               }
-              hint={data.ai.model}
+              hint={`posts researched · ${data.ai.model}`}
               icon={<Cpu />}
             />
             <Stat
               label="Last run"
               value={data.lastRun ? data.lastRun.stats.leads ?? 0 : "—"}
-              hint={data.lastRun ? `leads · ${timeAgo(data.lastRun.created_at)}` : "No runs yet"}
+              hint={data.lastRun ? `leads, ${timeAgo(data.lastRun.created_at)}` : "No runs yet"}
               icon={<Workflow />}
             />
           </>
@@ -101,9 +101,9 @@ export function OverviewPage() {
         )}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <Card>
-          <CardHeader className="flex-row items-center justify-between">
+      <div className="mt-4 grid gap-4 md:mt-6 md:gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <Card className="min-w-0">
+          <CardHeader className="flex-row flex-nowrap items-center justify-between">
             <div>
               <CardTitle>Top opportunities</CardTitle>
               <CardDescription>Highest scoring open leads</CardDescription>
@@ -114,21 +114,24 @@ export function OverviewPage() {
               </Link>
             </Button>
           </CardHeader>
-          <CardContent className="grid gap-1 pt-3">
+          <CardContent className="grid gap-0.5 px-2 pt-2 md:px-3">
             {best.map((l) => (
               <button
                 key={l.id}
                 onClick={() => navigate(`/w/${ws.id}/leads/${l.id}`)}
-                className="flex items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-accent"
+                className="flex min-w-0 items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-accent active:bg-accent"
               >
-                <ScoreRing score={l.score} />
+                <ScorePill score={l.score} />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[13px] font-medium">{l.title}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {SOURCE_LABEL[l.source]} · {timeAgo(l.published_at)} {l.budget && `· ${l.budget}`}
+                  <div className="truncate text-[13.5px] font-medium">{l.title}</div>
+                  <div className="truncate text-xs text-muted-foreground">
+                    {SOURCE_LABEL[l.source]} · {timeAgo(l.published_at)}
+                    {shortBudget(l.budget) && ` · ${shortBudget(l.budget)}`}
                   </div>
                 </div>
-                <DemandBadge type={l.demand_type} />
+                <span className="hidden sm:block">
+                  <DemandBadge type={l.demand_type} short />
+                </span>
               </button>
             ))}
             {top.data && best.length === 0 && <p className="px-2 py-8 text-center text-[13px] text-muted-foreground">No scored leads yet.</p>}
@@ -136,7 +139,7 @@ export function OverviewPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle>Latest run</CardTitle>
             <CardDescription>Collection → pre-filter → research → qualification</CardDescription>
@@ -371,9 +374,9 @@ export function SourcesPage() {
           const cps = data.checkpoints.filter((c) => c.source === s.id);
           return (
             <Card key={s.id}>
-              <CardHeader className="flex-row items-start justify-between">
+              <CardHeader className="flex-row items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="flex size-9 items-center justify-center rounded-lg border bg-surface text-signal">
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-surface text-primary">
                     <Radar className="size-4" />
                   </div>
                   <div>
@@ -384,17 +387,17 @@ export function SourcesPage() {
                 <Badge variant={s.shareable ? "secondary" : "outline"}>{s.shareable ? "Shared collection" : "Tenant-scoped"}</Badge>
               </CardHeader>
               <CardContent className="grid gap-4">
-                <div className="flex gap-8">
+                <div className="flex flex-wrap gap-x-8 gap-y-3">
                   <div>
-                    <div className="tabular font-display text-[32px] leading-none">{t?.researched ?? 0}</div>
+                    <div className="tabular font-display text-[24px] leading-none">{t?.researched ?? 0}</div>
                     <div className="text-xs text-muted-foreground">posts evaluated</div>
                   </div>
                   <div>
-                    <div className="tabular font-display text-[32px] leading-none">{t?.leads ?? 0}</div>
+                    <div className="tabular font-display text-[24px] leading-none">{t?.leads ?? 0}</div>
                     <div className="text-xs text-muted-foreground">leads</div>
                   </div>
                   <div>
-                    <div className="tabular font-display text-[32px] leading-none text-signal">{t?.researched ? Math.round(((t.leads ?? 0) / t.researched) * 100) : 0}%</div>
+                    <div className="tabular font-display text-[24px] leading-none text-signal">{t?.researched ? Math.round(((t.leads ?? 0) / t.researched) * 100) : 0}%</div>
                     <div className="text-xs text-muted-foreground">yield</div>
                   </div>
                 </div>

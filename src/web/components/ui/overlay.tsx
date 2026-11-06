@@ -18,7 +18,7 @@ export function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & { hideClose?: boolean }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[#1a1814]/35 backdrop-blur-[1px] animate-in-soft" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[#0b1d22]/40 backdrop-blur-[1px] animate-in-soft" />
       <DialogPrimitive.Content
         className={cn(
           "fixed z-50 grid gap-4 border bg-popover p-6 text-popover-foreground shadow-lift inset-x-0 bottom-0 max-h-[92svh] overflow-y-auto rounded-t-2xl pb-[calc(1.5rem+env(safe-area-inset-bottom))] animate-up md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:w-[calc(100%-2rem)] md:max-w-lg md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl md:pb-6 md:animate-in-soft",
@@ -48,7 +48,7 @@ export function DialogDescription({ className, ...props }: React.ComponentProps<
 export function SheetContent({ className, children, ...props }: React.ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-[#1a1814]/25 animate-in-soft" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-[#0b1d22]/30 animate-in-soft" />
       <DialogPrimitive.Content
         className={cn(
           "fixed inset-0 z-50 flex h-full w-full flex-col bg-background shadow-lift outline-none md:inset-y-0 md:left-auto md:right-0 md:max-w-[720px] md:border-l animate-sheet",
@@ -63,14 +63,17 @@ export function SheetContent({ className, children, ...props }: React.ComponentP
 }
 
 /* Dropdown menu */
-export const DropdownMenu = DropdownPrimitive.Root;
+export function DropdownMenu({ modal = false, ...props }: React.ComponentProps<typeof DropdownPrimitive.Root>) {
+  return <DropdownPrimitive.Root modal={modal} {...props} />;
+}
 export const DropdownMenuTrigger = DropdownPrimitive.Trigger;
 export function DropdownMenuContent({ className, sideOffset = 6, ...props }: React.ComponentProps<typeof DropdownPrimitive.Content>) {
   return (
     <DropdownPrimitive.Portal>
       <DropdownPrimitive.Content
         sideOffset={sideOffset}
-        className={cn("z-50 min-w-44 overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow-lift animate-in-soft", className)}
+        collisionPadding={12}
+        className={cn("z-50 max-h-[min(70svh,var(--radix-dropdown-menu-content-available-height))] min-w-44 max-w-[calc(100vw-24px)] overflow-y-auto rounded-lg border bg-popover p-1 text-popover-foreground shadow-lift animate-in-soft", className)}
         {...props}
       />
     </DropdownPrimitive.Portal>

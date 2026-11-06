@@ -72,7 +72,7 @@ function Block({ title, description, children }: { title: string; description: s
   return (
     <section className="grid gap-5 border-b py-8 last:border-b-0 md:grid-cols-[240px_1fr] md:gap-10">
       <div className="space-y-1.5">
-        <h2 className="font-display text-[24px] leading-tight">{title}</h2>
+        <h2 className="font-display text-[17px]">{title}</h2>
         <p className="text-[13px] leading-relaxed text-muted-foreground">{description}</p>
       </div>
       <div className="grid gap-5">{children}</div>
@@ -133,7 +133,7 @@ export function OnboardingPage() {
       <header className="pt-safe sticky top-0 z-20 border-b bg-background/85 backdrop-blur-md"><div className="flex h-14 items-center justify-between gap-3 px-4 md:px-6">
         <div className="flex items-center gap-2.5">
           <Logo className="size-6" />
-          <span className="truncate font-display text-[19px]">{form.agencyName || ws.name}</span>
+          <span className="truncate text-[14px] font-semibold">{form.agencyName || ws.name}</span>
         </div>
         <Steps step={step} />
       </div></header>
@@ -142,7 +142,7 @@ export function OnboardingPage() {
         <form onSubmit={generate} className="mx-auto max-w-4xl px-4 pb-36 pt-8 md:px-6 md:pt-14 animate-in-soft">
           <div className="mb-4 space-y-2">
             <p className="eyebrow">Step 1 of 3</p>
-            <h1 className="font-display text-[40px] leading-[1.02] md:text-[52px]">Tell us about your <span className="italic">agency</span></h1>
+            <h1 className="font-display text-[26px] md:text-[28px]">Tell us about your agency</h1>
             <p className="max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
               Answer business questions once. SignalForge turns them into three editable engine configurations: what to collect, how to research
               it and what qualifies. You don't write prompts.
@@ -216,7 +216,7 @@ export function OnboardingPage() {
           <div className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t bg-background/90 backdrop-blur-md">
             <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 md:px-6">
               <p className="hidden text-[13px] text-muted-foreground sm:block">You can edit everything later. Every change is versioned.</p>
-              <Button type="submit" variant="signal" loading={busy} className="ml-auto max-md:w-full">
+              <Button type="submit" loading={busy} className="ml-auto max-md:w-full">
                 <Sparkles /> Generate configurations
               </Button>
             </div>
@@ -227,10 +227,10 @@ export function OnboardingPage() {
       {step === 1 && (
         <div className="mx-auto flex max-w-md flex-col items-center gap-6 px-6 py-28 text-center animate-in-soft">
           <div className="relative flex size-14 items-center justify-center rounded-2xl border bg-card shadow-card">
-            <Sparkles className="size-6 animate-pulse text-signal" />
+            <Sparkles className="size-6 animate-pulse text-primary" />
           </div>
           <div className="space-y-2">
-            <h2 className="font-display text-[32px]">Building your <span className="italic">engines</span></h2>
+            <h2 className="font-display text-[22px]">Building your engines</h2>
             <p className="text-[13px] text-muted-foreground">Turning your answers into source queries, a research brief and qualification rules…</p>
           </div>
           <div className="grid w-full gap-2">
@@ -295,7 +295,7 @@ function ReviewStep({ onBack }: { onBack: () => void }) {
     <div className="mx-auto max-w-5xl px-4 pb-28 pt-8 md:px-6 md:pt-14 animate-in-soft">
       <div className="mb-8 space-y-2">
         <p className="eyebrow">Step 3 of 3</p>
-        <h1 className="font-display text-[40px] leading-[1.02] md:text-[52px]">Review your <span className="italic">engines</span></h1>
+        <h1 className="font-display text-[26px] md:text-[28px]">Review your engines</h1>
         <p className="max-w-2xl text-muted-foreground">
           Generated from your profile. Edit anything, then approve. Each approval is stored as a version so every run can be traced to the exact rules
           it used.
@@ -317,12 +317,12 @@ function ReviewStep({ onBack }: { onBack: () => void }) {
                     {row.origin === "generated" && <Sparkles />} v{row.version}
                   </Badge>
                 </div>
-                <h3 className="font-display text-[28px] leading-none">{meta.title}</h3>
+                <h3 className="font-display text-[18px]">{meta.title}</h3>
                 <p className="mb-4 mt-2 text-[13px] text-muted-foreground">{meta.description}</p>
                 <ul className="grid gap-1.5 text-[13px]">
                   {summarize(kind, row.data).map((s) => (
                     <li key={s} className="flex gap-2">
-                      <span className="mt-[7px] size-1 shrink-0 rounded-full bg-signal" />
+                      <span className="mt-[7px] size-1 shrink-0 rounded-full bg-primary" />
                       <span>{s}</span>
                     </li>
                   ))}
@@ -342,7 +342,7 @@ function ReviewStep({ onBack }: { onBack: () => void }) {
         <Button variant="ghost" onClick={onBack}>
           <ArrowLeft /> Edit profile
         </Button>
-        <Button size="lg" variant="signal" onClick={approve} loading={busy} disabled={!q.data}>
+        <Button size="lg" onClick={approve} loading={busy} disabled={!q.data}>
           <Rocket /> Approve & run first crawl <ArrowRight />
         </Button>
       </div>
@@ -400,13 +400,13 @@ export function EditDialog<K extends ConfigKind>({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="flex max-h-[88svh] max-w-3xl flex-col gap-0 p-0">
         <div className="border-b px-5 py-5 md:px-6">
-          <DialogTitle className="font-display text-[28px] font-normal">{CONFIG_META[kind].title}</DialogTitle>
+          <DialogTitle className="font-display text-[20px]">{CONFIG_META[kind].title}</DialogTitle>
           <DialogDescription>{CONFIG_META[kind].description}</DialogDescription>
         </div>
         <div className="scroll-thin flex-1 overflow-y-auto px-5 py-6 md:px-6">
           <ConfigEditor kind={kind} value={value} onChange={setValue} />
         </div>
-        <div className="flex justify-end gap-2 border-t bg-surface/70 px-5 py-3 md:px-6">
+        <div className="flex justify-end gap-2 border-t bg-surface/70 px-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 md:px-6 md:pb-3">
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>

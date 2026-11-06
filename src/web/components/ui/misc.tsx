@@ -33,7 +33,7 @@ export function Card({ className, ...props }: React.ComponentProps<"div">) {
   return <div className={cn("rounded-xl border bg-card text-card-foreground shadow-card", className)} {...props} />;
 }
 export function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("flex flex-col gap-1 px-5 pt-5", className)} {...props} />;
+  return <div className={cn("flex flex-col flex-wrap gap-1 gap-y-3 px-4 pt-4 md:px-5 md:pt-5", className)} {...props} />;
 }
 export function CardTitle({ className, ...props }: React.ComponentProps<"h3">) {
   return <h3 className={cn("text-[15px] font-semibold tracking-[-0.005em]", className)} {...props} />;
@@ -42,10 +42,10 @@ export function CardDescription({ className, ...props }: React.ComponentProps<"p
   return <p className={cn("text-[13px] text-muted-foreground leading-relaxed", className)} {...props} />;
 }
 export function CardContent({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("px-5 py-5", className)} {...props} />;
+  return <div className={cn("px-4 py-4 md:px-5 md:py-5", className)} {...props} />;
 }
 export function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("flex items-center gap-2 border-t px-5 py-3 bg-surface/70 rounded-b-xl", className)} {...props} />;
+  return <div className={cn("flex flex-wrap items-center gap-2 gap-y-3 border-t px-4 py-3 md:px-5 bg-surface/70 rounded-b-xl", className)} {...props} />;
 }
 
 /* Separator / Skeleton / Kbd */
@@ -116,7 +116,7 @@ export function TabsTrigger({ className, ...props }: React.ComponentProps<typeof
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "relative -mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 border-transparent px-0.5 pb-2.5 pt-1 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:border-signal data-[state=active]:text-foreground outline-none focus-visible:text-foreground",
+        "relative -mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 border-transparent px-0.5 pb-2.5 pt-1 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:border-primary data-[state=active]:text-foreground outline-none focus-visible:text-foreground",
         className,
       )}
       {...props}
@@ -133,7 +133,7 @@ export function Empty({ icon, title, children, action }: { icon?: React.ReactNod
     <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-input bg-card/50 px-6 py-16 text-center">
       {icon && <div className="flex size-10 items-center justify-center rounded-lg border bg-surface text-muted-foreground [&_svg]:size-5">{icon}</div>}
       <div className="space-y-1">
-        <p className="font-display text-2xl">{title}</p>
+        <p className="font-display text-[17px]">{title}</p>
         {children && <div className="mx-auto max-w-sm text-[13px] text-muted-foreground leading-relaxed">{children}</div>}
       </div>
       {action}
@@ -144,12 +144,12 @@ export function Empty({ icon, title, children, action }: { icon?: React.ReactNod
 /* Page header */
 export function PageHeader({ title, description, actions }: { title: string; description?: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pb-7">
+    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pb-6">
       <div className="min-w-0 space-y-1.5">
-        <h1 className="font-display text-[34px] md:text-[40px]">{title}</h1>
+        <h1 className="font-display text-[26px] md:text-[28px]">{title}</h1>
         {description && <p className="max-w-xl text-[13px] leading-relaxed text-muted-foreground">{description}</p>}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
